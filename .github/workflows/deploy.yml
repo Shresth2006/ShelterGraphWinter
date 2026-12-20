@@ -89,7 +89,13 @@ jobs:
             --region ap-southeast-2 \
             --query 'Stacks[0].StackStatus' \
             --output text)
-          [[ "$status" == "UPDATE_COMPLETE" || "$status" == "CREATE_COMPLETE" ]]
+          case "$status" in
+            UPDATE_COMPLETE|CREATE_COMPLETE|UPDATE_ROLLBACK_COMPLETE) ;;
+            *)
+              echo "Unexpected stack status '$status'; recover the stack before deploying." >&2
+              exit 1
+              ;;
+          esac
           api_id=$(aws cloudformation describe-stack-resource \
             --stack-name sheltergraph-dev \
             --logical-resource-id ShelterGraphHttpApi \

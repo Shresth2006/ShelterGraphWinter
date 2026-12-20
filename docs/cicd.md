@@ -45,7 +45,11 @@ existing Lambda functions, read the existing Cognito and DynamoDB
 configuration, access the named SAM artifact bucket, and perform bounded API
 Gateway operations. `lambda:InvokeFunction` is limited to the exact existing
 optimizer function for the synthetic post-deployment check. It cannot create
-or mutate IAM roles/policies.
+IAM roles or mutate policies on other roles. Its only IAM policy write is
+`iam:PutRolePolicy`, scoped to the SAM-generated
+`sheltergraph-dev-GetMembershipFunctionRole-*` role so the reviewed profile
+change can add `dynamodb:UpdateItem` on `UsersTable`. The change-set guard
+rejects other policy changes.
 AdministratorAccess is not attached.
 
 The approved IAM update added `cloudformation:DeleteChangeSet` on the
@@ -89,9 +93,10 @@ aws cloudformation deploy `
 
 The deployment uses the existing SAM artifact bucket and optimizer ECR
 repository by exact name; it does not create repositories or buckets. The
-deployment role cannot mutate IAM roles/policies, DynamoDB, or Cognito.
-Changes that need those permissions stop for a separate, owner-reviewed
-infrastructure deployment.
+deployment role cannot create IAM roles, mutate policies on other roles, or
+modify DynamoDB/Cognito data. The scoped membership-role policy write above is
+the sole exception. Changes to the identity stack still require a separate,
+owner-reviewed infrastructure deployment.
 
 ## Change-set safety
 
@@ -180,6 +185,13 @@ application regression, restore or reapply the previous source in a feature
 branch and create a new reviewed change set; do not reset tables or reseed
 users. DynamoDB, Cognito, and S3 data are not recreated by a code rollback.
 Stack deletion or cleanup of retained resources requires separate owner review.
+If the application stack reaches `UPDATE_ROLLBACK_FAILED`, the deployment
+workflow intentionally stops before preparing another change set. An owner
+must review the stack events and recover it with a separately approved
+`ContinueUpdateRollback` operation before retrying deployment. After successful
+recovery to `UPDATE_ROLLBACK_COMPLETE`, the workflow accepts that stable status
+as a base for a new reviewed change set. The GitHub deployment role does not
+have permission to perform rollback recovery.
 
 ## Verification status
 
@@ -260,3 +272,17 @@ Stack deletion or cleanup of retained resources requires separate owner review.
 - CI/CD is not complete until the owner-approved workflow performs a successful
   GitHub OIDC change-set inspection and actual deployment, followed by smoke
   tests and CloudWatch verification.
+- GitHub Actions run
+  [50644517496](https://github.com/Shresth2006/ShelterGraphWinter/actions/runs/50644517496)
+  failed while CloudFormation updated `GetMembershipFunctionRole`: the
+  deployment role lacked `iam:PutRolePolicy` on that SAM-generated role. The
+  stack is now `UPDATE_ROLLBACK_FAILED`; the optimizer and health updates were
+  canceled during rollback.
+- After refreshing the AWS CLI session, identity change set
+  `winterlink-iam-membership-putrolepolicy-20261220-retry2` completed with
+  `UPDATE_COMPLETE`. The deployment role has only the approved
+  `iam:PutRolePolicy` scope for `sheltergraph-dev-GetMembershipFunctionRole-*`.
+  `ContinueUpdateRollback` recovered the application stack to
+  `UPDATE_ROLLBACK_COMPLETE` without skipping resources. No new application
+  change set has been created or executed; the deployment workflow's local
+  baseline now accepts this stable recovered state.

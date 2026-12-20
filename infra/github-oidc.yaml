@@ -118,6 +118,10 @@ Resources:
                   - iam:GetRolePolicy
                   - iam:ListRolePolicies
                 Resource: arn:aws:iam::774051615661:role/sheltergraph-dev-*
+              - Sid: UpdateMembershipFunctionInlinePolicy
+                Effect: Allow
+                Action: iam:PutRolePolicy
+                Resource: arn:aws:iam::774051615661:role/sheltergraph-dev-GetMembershipFunctionRole-*
               - Effect: Allow
                 Action: iam:PassRole
                 Resource: arn:aws:iam::774051615661:role/sheltergraph-dev-*
