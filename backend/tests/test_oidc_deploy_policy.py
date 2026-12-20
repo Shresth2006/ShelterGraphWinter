@@ -20,10 +20,7 @@ def test_deployment_role_policy_write_is_limited_to_membership_function_role() -
         item
         for item in statements
         if item.get("Action") == "iam:PutRolePolicy"
-        or (
-            isinstance(item.get("Action"), list)
-            and "iam:PutRolePolicy" in item["Action"]
-        )
+        or (isinstance(item.get("Action"), list) and "iam:PutRolePolicy" in item["Action"])
     ]
     assert policy_write_statements == [statement]
     assert statement["Action"] == "iam:PutRolePolicy"
