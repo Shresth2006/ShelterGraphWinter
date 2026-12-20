@@ -81,13 +81,19 @@ flowchart TD
 
 | AWS technology | Responsibility |
 |---|---|
-| Lambda · API Gateway | Serverless APIs and planning workflows |
-| DynamoDB | Transactional operational state |
-| Cognito | Authentication and identity |
-| ECR · S3 | Optimizer images and deployment artifacts |
-| CloudWatch | Monitoring and diagnostics |
-| IAM · OIDC | Scoped deployment authorization |
-| SAM · CloudFormation | Reproducible infrastructure and reviewed change sets |
+| AWS Lambda | Serverless APIs, verification, planning and dispatch workflows |
+| Amazon API Gateway | Secure REST APIs and authenticated application access |
+| Amazon DynamoDB | Transactional state, atomic reservations, concurrency control and idempotency |
+| Amazon Cognito | Hosted authentication, PKCE, token refresh and identity management |
+| Amazon ECR | Containerized OR-Tools CP-SAT optimization engine |
+| Amazon S3 | Deployment artifacts and infrastructure packaging |
+| Amazon CloudWatch | Centralized logging, operational metrics and performance monitoring |
+| AWS IAM | Scoped permissions and infrastructure security |
+| IAM · OIDC | Credential-free GitHub Actions authentication and secure CI/CD |
+| AWS CloudFormation | Infrastructure provisioning, reviewed change sets and rollback recovery |
+| AWS SAM | Reproducible serverless infrastructure, packaging and deployment |
+| DynamoDB Transactions | Atomic capacity allocation and concurrent approval protection |
+| Lambda Container Images | Execution of computationally intensive optimization workloads |
 
 **Region:** Sydney (`ap-southeast-2`). Docker packages the optimizer's native dependencies for Lambda. GitHub Actions validates code and infrastructure; qualifying backend pushes to `main` can automatically deploy. Manual dispatch is inspection-only unless a reviewed change-set ID is supplied. Direct pushes are not blocked by required checks.
 
