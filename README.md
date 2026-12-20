@@ -113,9 +113,7 @@ current verification status, and remaining limitations.
 The decision engine (`optimizer/`) compares a deterministic **greedy** nearest-shelter baseline with
 **OR-Tools CP-SAT** placement, dispatch and a **joint** bed-and-vehicle model. Groups are
 indivisible, eligibility is a hard rule, and every plan passes an independent validator (zero
-violations in every run below). Design, objectives and timeout behaviour are in the
-[optimizer ADR](optimizer/docs/adr-optimizer.md); the original plan is in
-[ShelterGraph_Sachin_Optimization.md](ShelterGraph_Sachin_Optimization.md). All data is synthetic
+violations in every run below).  All data is synthetic
 and every figure is measured by the scripts, not hand-set. Raw JSON/CSV is written to
 `optimizer/benchmarks/results/` (git-ignored), so re-run to reproduce.
 
