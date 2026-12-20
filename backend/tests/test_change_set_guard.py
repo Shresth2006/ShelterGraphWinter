@@ -344,6 +344,24 @@ def test_prepare_uses_returned_change_set_id_and_preserves_parameters(tmp_path):
     assert f"change_set_id={client.change_set_id}" in output.read_text(encoding="utf-8")
 
 
+def test_prepare_accepts_stack_recovered_by_rollback(tmp_path):
+    client = FakeCloudFormation(
+        [resource_change("Modify", "AWS::Lambda::Function", "HealthFunction")]
+    )
+    client.pages = [{"Summaries": []}]
+    client.describe_stacks = lambda StackName: {
+        "Stacks": [{"StackStatus": "UPDATE_ROLLBACK_COMPLETE", "Parameters": []}]
+    }
+    template = tmp_path / "packaged.yaml"
+    template.write_text("AWSTemplateFormatVersion: '2010-09-09'\n", encoding="utf-8")
+
+    change_set_id, _ = prepare_change_set(
+        client, "sheltergraph-dev", str(template), "winterlink-9-1", "9-1"
+    )
+
+    assert change_set_id == client.change_set_id
+
+
 def test_parameter_override_replaces_previous_value(tmp_path):
     client = FakeCloudFormation(
         [resource_change("Modify", "AWS::Lambda::Function", "PublicSheltersFunction")]

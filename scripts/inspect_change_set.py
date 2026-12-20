@@ -743,7 +743,11 @@ def prepare_change_set(
 ) -> tuple[str, dict[str, Any]]:
     overrides = parameter_overrides or {}
     stack_detail = client.describe_stacks(StackName=stack)["Stacks"][0]
-    if stack_detail.get("StackStatus") not in {"CREATE_COMPLETE", "UPDATE_COMPLETE"}:
+    if stack_detail.get("StackStatus") not in {
+        "CREATE_COMPLETE",
+        "UPDATE_COMPLETE",
+        "UPDATE_ROLLBACK_COMPLETE",
+    }:
         raise RuntimeError(
             f"Refusing to create a change set for stack in state {stack_detail.get('StackStatus')}"
         )
