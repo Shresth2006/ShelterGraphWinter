@@ -21,7 +21,6 @@ import { PaperBackground } from "../components/ui/PaperBackground";
 import { Text } from "../components/ui/Text";
 import { environment } from "../config/environment";
 import { useDevScenarioStore } from "../state/stores";
-import { TEST_IDS } from "../testing/ids";
 import { getElevationStyle, radius, space } from "../theme/tokens";
 
 const DEMO_PASSWORD = "WinterLink@AWS26";
@@ -114,14 +113,6 @@ export default function WelcomeScreen() {
       <PaperBackground>
         <ScrollView style={styles.root} contentContainerStyle={styles.content}>
           <TopAppBar title={t("title.app")} />
-          <View style={styles.bannerPad}>
-            <NoticeBanner
-              testID={TEST_IDS.disclaimerBanner}
-              variant="disclaimer"
-              message={t("msg.disclaimerSlim")}
-            />
-          </View>
-
           <View style={styles.heroCard}>
             <Text variant="label" tone="primary">
               {scenario.useMocks ? t("label.demoData") : t("label.liveApi")}
@@ -214,7 +205,7 @@ export default function WelcomeScreen() {
 
           {auth.configured ? cognitoBlock : null}
           <View style={styles.section}>
-            <ButtonText label={t("title.appearance")} onPress={() => router.push("/settings")} />
+            <ButtonText label={t("btn.settings")} onPress={() => router.push("/settings")} />
           </View>
 
           {showDevSection ? (
@@ -251,9 +242,6 @@ const createStyles = (color: ThemeColors) =>
     content: {
       paddingBottom: space.xxl,
       gap: space.md,
-    },
-    bannerPad: {
-      paddingHorizontal: space.gutter,
     },
     heroCard: {
       paddingHorizontal: space.gutter,

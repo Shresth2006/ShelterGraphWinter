@@ -1,10 +1,5 @@
 import type { RequestLifecycleStatus } from "@/lib/stateMachines";
 
-export const COMMUNITY_DISCLAIMER = "Prototype · in an emergency call local emergency services";
-
-export const COMMUNITY_DISCLAIMER_FULL =
-  "WinterLink is a cold-wave hackathon prototype using synthetic shelter data. It does not dispatch real emergency services. In a real cold-weather emergency, call local emergency services immediately.";
-
 export const CONSENT_HEADLINE = "Who sees location?";
 
 export const CONSENT_BODY_SELF = "Only rescue staff will see your exact location.";

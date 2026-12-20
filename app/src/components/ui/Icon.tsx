@@ -22,6 +22,7 @@ import {
   FirstAidIcon,
   FlagIcon,
   FlaskIcon,
+  GearIcon,
   FunnelIcon,
   GenderFemaleIcon,
   GitBranchIcon,
@@ -111,6 +112,7 @@ export const PHOSPHOR_ICON_REGISTRY = {
   list: ListIcon,
   "arrows-down-up": ArrowsDownUpIcon,
   "first-aid": FirstAidIcon,
+  settings: GearIcon,
   user: UserIcon,
   "gender-female": GenderFemaleIcon,
   // Compatibility aliases preserving existing screen call sites

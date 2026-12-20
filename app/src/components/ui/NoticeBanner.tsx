@@ -6,14 +6,13 @@ import { ButtonText } from "./Button";
 import { Icon, type WinterIconName } from "./Icon";
 import { Text, type TextTone } from "./Text";
 
-export type NoticeVariant = "info" | "stale" | "offline" | "error" | "disclaimer";
+export type NoticeVariant = "info" | "stale" | "offline" | "error";
 
 const VARIANT_ICON: Record<NoticeVariant, WinterIconName> = {
   info: "info",
   stale: "arrows-clockwise",
   offline: "wifi-slash",
   error: "warning-circle",
-  disclaimer: "info",
 };
 
 // Palette identifiers are design tokens.
@@ -22,11 +21,6 @@ const variantStyles = (
   color: ThemeColors,
 ): Record<NoticeVariant, { bg: string; iconColor: ColorToken; textTone: TextTone }> => ({
   info: {
-    bg: color.tintAtmospheric,
-    iconColor: "atmosphericInk",
-    textTone: "muted",
-  },
-  disclaimer: {
     bg: color.tintAtmospheric,
     iconColor: "atmosphericInk",
     textTone: "muted",

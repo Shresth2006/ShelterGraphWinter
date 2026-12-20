@@ -5,7 +5,6 @@ export const TEST_IDS = {
   roleChip: "role-chip",
   tabBar: "tab-bar",
   tabItem: (name: string) => `tab-${name}`,
-  disclaimerBanner: "community-disclaimer-banner",
   offlineBanner: "global-offline-banner",
   simulationBanner: "simulation-persistent-banner",
 

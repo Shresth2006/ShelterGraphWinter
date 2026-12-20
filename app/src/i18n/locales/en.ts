@@ -11,14 +11,19 @@ export const en = {
   "label.appearanceLight": "Light",
   "label.appearanceDark": "Dark",
   "label.appearanceSystem": "System",
+  "title.accountDetails": "Account details",
+  "label.phoneNumber": "Phone number",
 
   "title.completeProfile": "Complete your profile",
   "legal.profilePrivacy": "Your name and phone are stored securely with your account.",
   "label.fullName": "Full name",
-  "label.internationalPhone": "International phone",
   "btn.profileContinue": "Continue",
-  "msg.invalidProfile": "Enter your name and a valid international phone number.",
+  "msg.invalidProfile": "Enter your name and a 10-digit Indian phone number.",
   "msg.profileSaveFailed": "Unable to save your profile. Please retry.",
+  "msg.profileServiceUnavailable":
+    "Profile service unavailable until deployment. Please retry later.",
+  "msg.accountDetailsUnavailable": "Your account details are not available right now.",
+  "msg.signInToSeeAccountDetails": "Sign in to see your account details.",
 
   // App & Navigation
   "title.app": "WinterLink",
@@ -312,7 +317,6 @@ export const en = {
   "title.awaitingVerification": "Awaiting verification",
   "title.notAuthorized": "Role not available",
   "title.whoCanSeeThis": "Who sees location?",
-  "title.prototypeInfo": "About this prototype",
   "title.pickUpPeople_one": "Pick up {{count}} person",
   "title.pickUpPeople_other": "Pick up {{count}} people",
   "title.selectRequest": "Select a request",
@@ -337,7 +341,6 @@ export const en = {
   "title.sectionSample": "Section header",
 
   // Messages & Hints (<= 12 words, 1 sentence)
-  "msg.disclaimerSlim": "Prototype · in an emergency call local emergency services",
   "msg.offlineShelters": "Offline · showing saved shelters.",
   "msg.offlineStale": "Offline · showing last known status.",
   "msg.staleRetrying": "Connection weak · retrying status check.",
@@ -529,6 +532,7 @@ export const en = {
   "hint.connectCognito": "Add Cognito settings in .env to enable live sign-in.",
   "hint.coarseGrid": "Coarse grid · synthetic data only.",
   "hint.notesPlaceholder": "Enter zone or shelter ID",
+  "hint.phoneTenDigits": "Enter 10 digits",
 
   // Reason codes (<= 12 words)
   "msg.reasonInsufficientCapacity": "No compatible shelter had enough free beds.",
@@ -538,7 +542,7 @@ export const en = {
   "msg.reasonOutcompeted": "Higher-urgency requests used remaining shelter beds.",
   "msg.reasonUnknown": "Could not match request ({{code}}).",
 
-  // Legal / Full Explanations (<= 40 words, opened via "Why?" or "i")
+  // Legal / Full Explanations (<= 40 words, shown on the Legal page)
   "legal.disclaimerFull":
     "WinterLink is a cold-wave hackathon prototype using synthetic shelter data. It does not dispatch real emergency services. In a real cold-weather emergency, call local emergency services immediately.",
   "legal.locationPrivacySelf":

@@ -8,7 +8,6 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ButtonPrimary, ButtonSecondary, ButtonText } from "@/components/ui/Button";
 import { Icon, type WinterIconName } from "@/components/ui/Icon";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
-import { NoticeBanner } from "@/components/ui/NoticeBanner";
 import { PaperBackground } from "@/components/ui/PaperBackground";
 import { Text } from "@/components/ui/Text";
 import { WatercolorWash } from "@/components/ui/WatercolorWash";
@@ -74,8 +73,6 @@ export default function IntroScreen(): ReactElement {
             {t(slide.bodyKey)}
           </Text>
         </View>
-
-        {isLast ? <NoticeBanner variant="disclaimer" message={t("msg.disclaimerSlim")} /> : null}
 
         <View style={styles.dots}>
           {SLIDES.map((s, i) => (

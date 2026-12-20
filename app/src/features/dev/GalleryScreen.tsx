@@ -58,9 +58,6 @@ export function GalleryScreen(): ReactElement {
           <Text variant="headlineMd">{t("label.nearestShelters")}</Text>
           <Text variant="bodyMd">{t("msg.statusWaiting")}</Text>
           <Text variant="labelMd">{t("label.requirements")}</Text>
-          <Text variant="captionItalic" tone="muted">
-            {t("msg.disclaimerSlim")}
-          </Text>
           <Text variant="dataSm">
             {`12/40 · ${t("label.distanceKm", { value: "3.2" })} · ${t("label.etaMin", { value: 14 })} · SH-014`}
           </Text>
@@ -103,7 +100,6 @@ export function GalleryScreen(): ReactElement {
 
         <GroupHeader label={t("label.banners")} />
         <View style={styles.block}>
-          <NoticeBanner variant="disclaimer" message={t("msg.disclaimerSlim")} />
           <NoticeBanner
             variant="stale"
             message={t("msg.staleRetrying")}

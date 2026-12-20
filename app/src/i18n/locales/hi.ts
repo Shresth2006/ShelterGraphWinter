@@ -16,19 +16,25 @@ export const hi: Record<LocaleKey, string> = {
   "label.appearanceLight": "\u0939\u0932\u094d\u0915\u093e",
   "label.appearanceDark": "\u0917\u0939\u0930\u093e",
   "label.appearanceSystem": "\u0938\u093f\u0938\u094d\u091f\u092e",
+  "title.accountDetails": "\u0916\u093e\u0924\u0947 \u0915\u093e \u0935\u093f\u0935\u0930\u0923",
+  "label.phoneNumber": "\u092b\u093c\u094b\u0928 \u0928\u0902\u092c\u0930",
 
   "title.completeProfile":
     "\u0905\u092a\u0928\u0940 \u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932 \u092a\u0942\u0930\u0940 \u0915\u0930\u0947\u0902",
   "legal.profilePrivacy":
     "\u0906\u092a\u0915\u093e \u0928\u093e\u092e \u0914\u0930 \u092b\u093c\u094b\u0928 \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0939\u0948\u0964",
   "label.fullName": "\u092a\u0942\u0930\u093e \u0928\u093e\u092e",
-  "label.internationalPhone":
-    "\u0905\u0902\u0924\u0930\u0930\u093e\u0937\u094d\u091f\u094d\u0930\u0940\u092f \u092b\u093c\u094b\u0928",
   "btn.profileContinue": "\u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902",
   "msg.invalidProfile":
-    "\u0938\u0939\u0940 \u0928\u093e\u092e \u0914\u0930 \u092b\u093c\u094b\u0928 \u0926\u0930\u094d\u091c \u0915\u0930\u0947\u0902\u0964",
+    "\u0928\u093e\u092e \u0914\u0930 10 \u0905\u0902\u0915\u094b\u0902 \u0915\u093e \u092d\u093e\u0930\u0924\u0940\u092f \u092b\u093c\u094b\u0928 \u0928\u0902\u092c\u0930 \u0926\u0930\u094d\u091c \u0915\u0930\u0947\u0902\u0964",
   "msg.profileSaveFailed":
     "\u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902\u0964",
+  "msg.profileServiceUnavailable":
+    "\u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932 \u0938\u0947\u0935\u093e \u0905\u092d\u0940 \u0924\u0948\u0928\u093e\u0924 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964 \u092c\u093e\u0926 \u092e\u0947\u0902 \u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902\u0964",
+  "msg.accountDetailsUnavailable":
+    "\u0906\u092a\u0915\u0947 \u0916\u093e\u0924\u0947 \u0915\u093e \u0935\u093f\u0935\u0930\u0923 \u0905\u092d\u0940 \u0909\u092a\u0932\u092c\u094d\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948\u0964",
+  "msg.signInToSeeAccountDetails":
+    "\u0916\u093e\u0924\u0947 \u0915\u093e \u0935\u093f\u0935\u0930\u0923 \u0926\u0947\u0916\u0928\u0947 \u0915\u0947 \u0932\u093f\u090f \u0938\u093e\u0907\u0928 \u0907\u0928 \u0915\u0930\u0947\u0902\u0964",
 
   // App & Navigation
   "title.app": "विंटरलिंक",
@@ -322,7 +328,6 @@ export const hi: Record<LocaleKey, string> = {
   "title.awaitingVerification": "जाँच बाकी",
   "title.notAuthorized": "भूमिका उपलब्ध नहीं",
   "title.whoCanSeeThis": "लोकेशन कौन देखता है?",
-  "title.prototypeInfo": "प्रोटोटाइप जानकारी",
   "title.pickUpPeople_one": "{{count}} व्यक्ति को लें",
   "title.pickUpPeople_other": "{{count}} लोगों को लें",
   "title.selectRequest": "अनुरोध चुनें",
@@ -347,7 +352,6 @@ export const hi: Record<LocaleKey, string> = {
   "title.sectionSample": "अनुभाग शीर्षक",
 
   // Messages & Hints (<= 12 words, 1 sentence)
-  "msg.disclaimerSlim": "प्रोटोटाइप · आपात स्थिति में स्थानीय आपातकालीन सेवाओं को कॉल करें",
   "msg.offlineShelters": "ऑफ़लाइन · सहेजे गए आश्रय दिख रहे हैं।",
   "msg.offlineStale": "ऑफ़लाइन · अंतिम ज्ञात स्थिति दिख रही है।",
   "msg.staleRetrying": "कनेक्शन कमजोर · स्थिति पुनः जाँची जा रही है।",
@@ -540,6 +544,7 @@ export const hi: Record<LocaleKey, string> = {
   "hint.connectCognito": "लाइव साइन-इन के लिए `.env` में Cognito जोड़ें।",
   "hint.coarseGrid": "मोटा ग्रिड · केवल सिंथेटिक डेटा।",
   "hint.notesPlaceholder": "ज़ोन या आश्रय ID लिखें",
+  "hint.phoneTenDigits": "10 अंक दर्ज करें",
 
   // Reason codes (<= 12 words)
   "msg.reasonInsufficientCapacity": "उपयुक्त आश्रय में पर्याप्त खाली बिस्तर नहीं थे।",

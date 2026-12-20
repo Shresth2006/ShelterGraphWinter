@@ -9,7 +9,6 @@ import { ButtonPrimary, ButtonSecondary, ButtonText } from "@/components/ui/Butt
 import { ChipStrip } from "@/components/ui/ChipStrip";
 import { Icon } from "@/components/ui/Icon";
 import { LanguageToggle } from "@/components/ui/LanguageToggle";
-import { NoticeBanner } from "@/components/ui/NoticeBanner";
 import { PaperBackground } from "@/components/ui/PaperBackground";
 import { Text } from "@/components/ui/Text";
 import { WatercolorWash } from "@/components/ui/WatercolorWash";
@@ -73,8 +72,6 @@ export default function WelcomeScreen(): ReactElement {
             {t("title.welcomeTagline")}
           </Text>
         </View>
-
-        <NoticeBanner variant="disclaimer" message={t("msg.disclaimerSlim")} />
 
         <View style={styles.actions}>
           <ButtonPrimary label={t("btn.signIn")} onPress={() => router.push("/(auth)/login")} />

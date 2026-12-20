@@ -155,11 +155,6 @@ Web uses MapLibre GL; native uses React Native Maps. Open `/dev/panel` to explor
 | [Backend ADR](backend/docs/adr-backend.md) | [Demo script](docs/demo-script.md) |
 | [Optimization plan](ShelterGraph_Sachin_Optimization.md) | [AI disclosure](docs/ai-disclosure.md) |
 
-## 🛡️ Responsible development
-
-WinterLink is a hackathon prototype, not an operational emergency service. Synthetic benchmarks do not establish real-world outcomes. Straight-line routing fallbacks are labeled `ESTIMATE`; deferred endpoints and platform differences are documented in [Contract Gaps](docs/contract-gaps.md). Human approval, consent and provider map attribution remain essential. In a real emergency, contact local emergency services.
-
----
 
 <div align="center">
 

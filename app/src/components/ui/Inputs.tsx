@@ -13,10 +13,13 @@ import {
 } from "react-native";
 import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { getTypographyStyle } from "@/theme/typography";
+import { sanitizeIndianPhoneInput } from "@/lib/phone";
 import { ChipStrip } from "./ChipStrip";
 import { Icon } from "./Icon";
 import { NoticeBanner } from "./NoticeBanner";
 import { Text } from "./Text";
+
+const PHONE_AUTOCOMPLETE = "tel";
 
 export interface TextFieldProps extends Omit<TextInputProps, "style"> {
   label: string;
@@ -64,6 +67,52 @@ export function TextField({
         {...rest}
       />
       {error ? <NoticeBanner variant="error" message={error} /> : null}
+    </View>
+  );
+}
+
+export interface IndianPhoneFieldProps {
+  label: string;
+  value: string;
+  onChangeText: (value: string) => void;
+  placeholder?: string;
+  testID?: string;
+}
+
+export function IndianPhoneField({
+  label,
+  value,
+  onChangeText,
+  placeholder,
+  testID,
+}: IndianPhoneFieldProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
+  const [focused, setFocused] = useState(false);
+
+  return (
+    <View style={styles.fieldWrap}>
+      <Text variant="labelMd">{label}</Text>
+      <View style={[styles.indianPhoneInput, focused ? styles.inputFocused : undefined]}>
+        <Text variant="bodyMd" tone="primary">
+          +91
+        </Text>
+        <View style={styles.phoneDivider} />
+        <TextInput
+          testID={testID}
+          accessibilityLabel={label}
+          value={value}
+          onChangeText={(next) => onChangeText(sanitizeIndianPhoneInput(next))}
+          placeholder={placeholder}
+          placeholderTextColor={color.onSurfaceMuted}
+          keyboardType="number-pad"
+          maxLength={10}
+          autoComplete={PHONE_AUTOCOMPLETE}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          style={[styles.indianPhoneText, getTypographyStyle("bodyMd")]}
+        />
+      </View>
     </View>
   );
 }
@@ -267,6 +316,29 @@ const createStyles = (color: ThemeColors) =>
     inputError: {
       borderColor: color.alert,
       borderWidth: 2,
+    },
+    indianPhoneInput: {
+      minHeight: 52,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.md,
+      backgroundColor: color.inputFill,
+      borderWidth: 1,
+      borderColor: color.inputFill,
+      borderRadius: radius.md,
+      paddingHorizontal: space.lg,
+    },
+    phoneDivider: {
+      width: 1,
+      height: 24,
+      backgroundColor: color.border,
+    },
+    indianPhoneText: {
+      flex: 1,
+      minHeight: 50,
+      color: color.onSurface,
+      padding: 0,
+      textAlignVertical: "center",
     },
     stepperStrip: {
       flexDirection: "row",

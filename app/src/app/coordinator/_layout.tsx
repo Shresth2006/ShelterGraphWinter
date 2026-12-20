@@ -26,23 +26,40 @@ export default function CoordinatorLayout() {
     { key: "map", label: t("label.tabMap"), icon: "map" as const },
     { key: "plan", label: t("label.tabPlan"), icon: "routing-2" as const },
     { key: "shelters", label: t("label.tabShelters"), icon: "home-2" as const },
+    { key: "settings", label: t("title.settings"), icon: "settings" as const },
   ];
 
-  const activeKey = pathname.includes("/map")
-    ? "map"
-    : pathname.includes("/plan") || pathname.includes("/lab")
-      ? "plan"
-      : pathname.includes("/shelters")
-        ? "shelters"
-        : "index";
+  /* eslint-disable i18next/no-literal-string */
+  const activeKey = pathname.includes("/settings")
+    ? "settings"
+    : pathname.includes("/map")
+      ? "map"
+      : pathname.includes("/plan") || pathname.includes("/lab")
+        ? "plan"
+        : pathname.includes("/shelters")
+          ? "shelters"
+          : "index";
+  /* eslint-enable i18next/no-literal-string */
 
   return (
     <RoleGate allowedRole="COORDINATOR">
       <View style={styles.container}>
         <TopAppBar
-          title={pathname.includes("/lab") ? t("title.lab") : t("title.app")}
+          title={
+            pathname.includes("/settings")
+              ? t("title.settings")
+              : pathname.includes("/lab")
+                ? t("title.lab")
+                : t("title.app")
+          }
           role="COORDINATOR"
-          onBack={pathname.includes("/lab") ? () => router.back() : undefined}
+          onBack={
+            pathname.includes("/settings")
+              ? () => router.replace("/coordinator")
+              : pathname.includes("/lab")
+                ? () => router.back()
+                : undefined
+          }
         />
         {!isOnline ? (
           <NoticeBanner
@@ -61,7 +78,8 @@ export default function CoordinatorLayout() {
                 if (key === "index") router.replace("/coordinator");
                 else if (key === "map") router.replace("/coordinator/map");
                 else if (key === "plan") router.replace("/coordinator/plan");
-                else router.replace("/coordinator/shelters");
+                else if (key === "shelters") router.replace("/coordinator/shelters");
+                else router.replace("/coordinator/settings");
               }}
             />
           )}
@@ -71,6 +89,7 @@ export default function CoordinatorLayout() {
           <Tabs.Screen name="plan" />
           <Tabs.Screen name="shelters" />
           <Tabs.Screen name="lab" />
+          <Tabs.Screen name="settings" />
         </Tabs>
       </View>
     </RoleGate>

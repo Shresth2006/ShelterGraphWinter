@@ -221,6 +221,202 @@ def _is_empty_failure(status: str, reason: str, changes: list[dict[str, Any]]) -
     )
 
 
+def _is_users_table_update_item_resource(resource: Any) -> bool:
+    return resource in (
+        {"Fn::GetAtt": ["UsersTable", "Arn"]},
+        {"Fn::GetAtt": "UsersTable.Arn"},
+    )
+
+
+def _remove_users_table_update_item(policies: Any) -> list[dict[str, Any]] | None:
+    if not isinstance(policies, list):
+        return None
+    updated = json.loads(json.dumps(policies))
+    matches = 0
+    for policy in updated:
+        if not isinstance(policy, dict):
+            return None
+        document = policy.get("PolicyDocument")
+        if not isinstance(document, dict):
+            continue
+        statements = document.get("Statement")
+        if isinstance(statements, dict):
+            statements = [statements]
+        if not isinstance(statements, list):
+            continue
+        remaining_statements = []
+        for statement in statements:
+            if not isinstance(statement, dict):
+                return None
+            actions = statement.get("Action")
+            action_values = actions if isinstance(actions, list) else [actions]
+            if not any(
+                isinstance(action, str) and action.lower() == "dynamodb:updateitem"
+                for action in action_values
+            ):
+                remaining_statements.append(statement)
+                continue
+            resources = statement.get("Resource")
+            resource_values = resources if isinstance(resources, list) else [resources]
+            if (
+                statement.get("Effect") != "Allow"
+                or len(resource_values) != 1
+                or not _is_users_table_update_item_resource(resource_values[0])
+                or "Condition" in statement
+            ):
+                return None
+            matches += 1
+            remaining_actions = [
+                action
+                for action in action_values
+                if not (isinstance(action, str) and action.lower() == "dynamodb:updateitem")
+            ]
+            if remaining_actions:
+                statement["Action"] = remaining_actions
+                remaining_statements.append(statement)
+        document["Statement"] = remaining_statements
+    return updated if matches == 1 else None
+
+
+def _canonical_iam_policies(policies: Any) -> Any:
+    if not isinstance(policies, list):
+        return policies
+    normalized_policies = []
+    for policy in policies:
+        if not isinstance(policy, dict):
+            return policies
+        normalized_policy = json.loads(json.dumps(policy))
+        document = normalized_policy.get("PolicyDocument")
+        if isinstance(document, dict):
+            statements = document.get("Statement")
+            if isinstance(statements, dict):
+                statements = [statements]
+            if isinstance(statements, list):
+                normalized_statements = []
+                for statement in statements:
+                    if not isinstance(statement, dict):
+                        return policies
+                    normalized_statement = json.loads(json.dumps(statement))
+                    for property_name in ("Action", "Resource", "NotAction", "NotResource"):
+                        if property_name in normalized_statement:
+                            values = normalized_statement[property_name]
+                            values = values if isinstance(values, list) else [values]
+                            normalized_statement[property_name] = sorted(
+                                values,
+                                key=lambda value: json.dumps(value, sort_keys=True),
+                            )
+                    normalized_statements.append(normalized_statement)
+                document["Statement"] = sorted(
+                    normalized_statements,
+                    key=lambda statement: json.dumps(statement, sort_keys=True),
+                )
+        normalized_policies.append(normalized_policy)
+    return sorted(normalized_policies, key=lambda policy: json.dumps(policy, sort_keys=True))
+
+
+def _is_verified_membership_profile_role_update(
+    resource: dict[str, Any],
+    current_template: dict[str, Any],
+    proposed_template: dict[str, Any],
+) -> bool:
+    if (
+        resource.get("LogicalResourceId") != "GetMembershipFunctionRole"
+        or resource.get("ResourceType") != "AWS::IAM::Role"
+        or resource.get("Action") != "Modify"
+        or resource.get("Replacement") != "False"
+    ):
+        return False
+    details = resource.get("Details", [])
+    if not details or any(
+        detail.get("Target", {}).get("Attribute") != "Properties"
+        or detail.get("Target", {}).get("Name") != "Policies"
+        or detail.get("Target", {}).get("RequiresRecreation", "Never") != "Never"
+        or detail.get("ChangeSource") != "DirectModification"
+        for detail in details
+        if detail.get("Target", {}).get("Attribute") != "Metadata"
+    ):
+        return False
+    current_resource = current_template.get("Resources", {}).get("GetMembershipFunctionRole", {})
+    proposed_resource = proposed_template.get("Resources", {}).get("GetMembershipFunctionRole", {})
+    current_properties = current_resource.get("Properties", {})
+    proposed_properties = proposed_resource.get("Properties", {})
+    current_policies = current_properties.get("Policies")
+    proposed_policies = proposed_properties.get("Policies")
+    without_added_permission = _remove_users_table_update_item(proposed_policies)
+    if without_added_permission is None:
+        return False
+    normalized_current = json.loads(json.dumps(current_properties))
+    normalized_proposed = json.loads(json.dumps(proposed_properties))
+    normalized_current["Policies"] = _canonical_iam_policies(current_policies)
+    normalized_proposed["Policies"] = _canonical_iam_policies(without_added_permission)
+    return normalized_current == normalized_proposed
+
+
+def _is_verified_membership_profile_api_update(
+    resource: dict[str, Any],
+    current_template: dict[str, Any],
+    proposed_template: dict[str, Any],
+) -> bool:
+    if (
+        resource.get("LogicalResourceId") != "ShelterGraphHttpApi"
+        or resource.get("ResourceType") != "AWS::ApiGatewayV2::Api"
+        or resource.get("Action") != "Modify"
+        or resource.get("Replacement") != "False"
+    ):
+        return False
+    details = resource.get("Details", [])
+    if not details or any(
+        detail.get("Target", {}).get("Attribute") != "Properties"
+        or detail.get("Target", {}).get("Name") != "Body"
+        or detail.get("Target", {}).get("RequiresRecreation", "Never") != "Never"
+        for detail in details
+        if detail.get("Target", {}).get("Attribute") != "Metadata"
+    ):
+        return False
+    current_body = (
+        current_template.get("Resources", {})
+        .get("ShelterGraphHttpApi", {})
+        .get("Properties", {})
+        .get("Body")
+    )
+    proposed_body = (
+        proposed_template.get("Resources", {})
+        .get("ShelterGraphHttpApi", {})
+        .get("Properties", {})
+        .get("Body")
+    )
+    if not isinstance(current_body, dict) or not isinstance(proposed_body, dict):
+        return False
+    current_paths = current_body.get("paths")
+    proposed_paths = proposed_body.get("paths")
+    if not isinstance(current_paths, dict) or not isinstance(proposed_paths, dict):
+        return False
+    current_membership = current_paths.get("/me")
+    proposed_membership = proposed_paths.get("/me")
+    if not isinstance(current_membership, dict) or not isinstance(proposed_membership, dict):
+        return False
+    current_get = current_membership.get("get")
+    proposed_patch = proposed_membership.get("patch")
+    if not isinstance(current_get, dict) or not isinstance(proposed_patch, dict):
+        return False
+    if "patch" in current_membership:
+        return False
+    current_security = current_get.get("security", current_body.get("security"))
+    proposed_security = proposed_patch.get("security", proposed_body.get("security"))
+    integration_key = "x-amazon-apigateway-integration"
+    current_integration = current_get.get(integration_key)
+    if (
+        not current_security
+        or proposed_security != current_security
+        or not isinstance(current_integration, dict)
+        or proposed_patch.get(integration_key) != current_integration
+    ):
+        return False
+    normalized_proposed_body = json.loads(json.dumps(proposed_body))
+    normalized_proposed_body["paths"]["/me"].pop("patch")
+    return normalized_proposed_body == current_body
+
+
 def _is_verified_noop_dependency_update(
     resource: dict[str, Any],
     changes: list[dict[str, Any]],
@@ -324,6 +520,7 @@ def inspect(client: Any, change_set_id: str, stack: str | None = None) -> dict[s
         "removals": [],
         "replacements": [],
         "destructive": [],
+        "verified_safe_updates": [],
         "verified_noop_dependency_updates": [],
     }
 
@@ -342,6 +539,11 @@ def inspect(client: Any, change_set_id: str, stack: str | None = None) -> dict[s
     templates: tuple[dict[str, Any], dict[str, Any]] | None = None
     if stack and any(
         change.get("ResourceChange", {}).get("ResourceType") in SAFE_DYNAMIC_UPDATE_PROPERTIES
+        or (
+            change.get("ResourceChange", {}).get("ResourceType") == "AWS::IAM::Role"
+            and change.get("ResourceChange", {}).get("LogicalResourceId")
+            == "GetMembershipFunctionRole"
+        )
         for change in changes
     ):
         current_template = client.get_template(
@@ -354,6 +556,21 @@ def inspect(client: Any, change_set_id: str, stack: str | None = None) -> dict[s
         ).get("TemplateBody")
         if isinstance(current_template, dict) and isinstance(proposed_template, dict):
             templates = (current_template, proposed_template)
+
+    membership_profile_changes = {
+        change.get("ResourceChange", {}).get("LogicalResourceId"): change["ResourceChange"]
+        for change in changes
+    }
+    verified_membership_profile_updates = False
+    if templates is not None:
+        role_change = membership_profile_changes.get("GetMembershipFunctionRole")
+        api_change = membership_profile_changes.get("ShelterGraphHttpApi")
+        verified_membership_profile_updates = bool(
+            role_change
+            and api_change
+            and _is_verified_membership_profile_role_update(role_change, templates[0], templates[1])
+            and _is_verified_membership_profile_api_update(api_change, templates[0], templates[1])
+        )
 
     for change in changes:
         resource = change["ResourceChange"]
@@ -382,9 +599,27 @@ def inspect(client: Any, change_set_id: str, stack: str | None = None) -> dict[s
             templates[1],
         )
         verified_parameter_role = _is_verified_parameter_role_update(resource)
+        verified_membership_profile_role = (
+            verified_membership_profile_updates and logical_id == "GetMembershipFunctionRole"
+        )
+        verified_membership_profile_api = (
+            verified_membership_profile_updates and logical_id == "ShelterGraphHttpApi"
+        )
         if verified_parameter_role:
             report["verified_noop_dependency_updates"].append(
                 {"logical_id": logical_id, "property": "Policies"}
+            )
+        if verified_membership_profile_role:
+            report["verified_safe_updates"].append(
+                {
+                    "logical_id": logical_id,
+                    "property": "Policies",
+                    "grant": "dynamodb:UpdateItem on UsersTable",
+                }
+            )
+        if verified_membership_profile_api:
+            report["verified_safe_updates"].append(
+                {"logical_id": logical_id, "property": "Body", "route": "PATCH /me"}
             )
         verified_property = SAFE_DYNAMIC_UPDATE_PROPERTIES.get(resource_type)
         if verified_noop_dependency and verified_property is not None:
@@ -400,6 +635,8 @@ def inspect(client: Any, change_set_id: str, stack: str | None = None) -> dict[s
                 and resource_type in PROTECTED_TYPES
                 and not verified_noop_dependency
                 and not verified_parameter_role
+                and not verified_membership_profile_role
+                and not verified_membership_profile_api
             )
         ):
             report["destructive"].append(item)

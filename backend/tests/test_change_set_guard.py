@@ -187,6 +187,103 @@ def api_body_role_dependency_changes():
     return changes, template
 
 
+def membership_profile_changes():
+    permission_detail = {
+        "Target": {
+            "Attribute": "Properties",
+            "Name": "Policies",
+            "RequiresRecreation": "Never",
+        },
+        "Evaluation": "Static",
+        "ChangeSource": "DirectModification",
+    }
+    api_detail = {
+        "Target": {
+            "Attribute": "Properties",
+            "Name": "Body",
+            "RequiresRecreation": "Never",
+        },
+        "Evaluation": "Static",
+        "ChangeSource": "DirectModification",
+    }
+    changes = [
+        resource_change(
+            "Modify",
+            "AWS::IAM::Role",
+            "GetMembershipFunctionRole",
+            details=[permission_detail],
+        ),
+        resource_change(
+            "Modify",
+            "AWS::ApiGatewayV2::Api",
+            "ShelterGraphHttpApi",
+            details=[api_detail],
+        ),
+    ]
+    table_arn = {"Fn::GetAtt": ["UsersTable", "Arn"]}
+    security = [{"CognitoAccessToken": ["winterlink/api"]}]
+    integration = {
+        "type": "aws_proxy",
+        "httpMethod": "POST",
+        "uri": {"Fn::Sub": "${GetMembershipFunction.Arn}"},
+    }
+    current_template = {
+        "Resources": {
+            "GetMembershipFunctionRole": {
+                "Properties": {
+                    "Policies": [
+                        {
+                            "PolicyName": "MembershipAccess",
+                            "PolicyDocument": {
+                                "Version": "2012-10-17",
+                                "Statement": [
+                                    {
+                                        "Effect": "Allow",
+                                        "Action": "dynamodb:GetItem",
+                                        "Resource": table_arn,
+                                    }
+                                ],
+                            },
+                        }
+                    ]
+                }
+            },
+            "ShelterGraphHttpApi": {
+                "Properties": {
+                    "Body": {
+                        "security": security,
+                        "paths": {
+                            "/me": {
+                                "get": {
+                                    "security": security,
+                                    "x-amazon-apigateway-integration": integration,
+                                }
+                            }
+                        },
+                    }
+                }
+            },
+        }
+    }
+    proposed_template = deepcopy(current_template)
+    proposed_template["Resources"]["GetMembershipFunctionRole"]["Properties"]["Policies"][0][
+        "PolicyDocument"
+    ]["Statement"].append(
+        {
+            "Effect": "Allow",
+            "Action": "dynamodb:UpdateItem",
+            "Resource": table_arn,
+        }
+    )
+    proposed_template["Resources"]["ShelterGraphHttpApi"]["Properties"]["Body"]["paths"]["/me"][
+        "patch"
+    ] = {
+        "security": security,
+        "x-amazon-apigateway-integration": integration,
+    }
+    return changes, current_template, proposed_template
+
+
 def summary(name, change_set_id, status="CREATE_COMPLETE", execution_status="AVAILABLE"):
     return {
         "ChangeSetName": name,
@@ -616,6 +713,60 @@ def test_guard_allows_public_workspace_parameter_rollout():
     report = inspect(client, client.change_set_id, "sheltergraph-dev")
 
     assert report["destructive"] == []
+
+
+def test_guard_allows_only_the_paired_membership_profile_route_and_permission():
+    changes, current_template, proposed_template = membership_profile_changes()
+    client = FakeCloudFormation(changes)
+    client.current_template = current_template
+    client.proposed_template = proposed_template
+
+    report = inspect(client, client.change_set_id, "sheltergraph-dev")
+
+    assert report["destructive"] == []
+    assert report["verified_safe_updates"] == [
+        {
+            "logical_id": "GetMembershipFunctionRole",
+            "property": "Policies",
+            "grant": "dynamodb:UpdateItem on UsersTable",
+        },
+        {
+            "logical_id": "ShelterGraphHttpApi",
+            "property": "Body",
+            "route": "PATCH /me",
+        },
+    ]
+
+
+@pytest.mark.parametrize(
+    "unsafe_change",
+    ["broad_permission", "unauthenticated_route", "extra_route"],
+)
+def test_guard_blocks_membership_profile_changes_outside_the_narrow_allowlist(unsafe_change):
+    changes, current_template, proposed_template = membership_profile_changes()
+    if unsafe_change == "broad_permission":
+        statements = proposed_template["Resources"]["GetMembershipFunctionRole"]["Properties"][
+            "Policies"
+        ][0]["PolicyDocument"]["Statement"]
+        statements[-1]["Resource"] = "*"
+    elif unsafe_change == "unauthenticated_route":
+        proposed_template["Resources"]["ShelterGraphHttpApi"]["Properties"]["Body"]["paths"]["/me"][
+            "patch"
+        ]["security"] = []
+    else:
+        proposed_template["Resources"]["ShelterGraphHttpApi"]["Properties"]["Body"]["paths"][
+            "/admin"
+        ] = {"post": {"security": [{"CognitoAccessToken": []}]}}
+    client = FakeCloudFormation(changes)
+    client.current_template = current_template
+    client.proposed_template = proposed_template
+
+    report = inspect(client, client.change_set_id, "sheltergraph-dev")
+
+    assert {item["logical_id"] for item in report["destructive"]} == {
+        "GetMembershipFunctionRole",
+        "ShelterGraphHttpApi",
+    }
 
 
 def test_guard_blocks_policy_change_from_unlisted_parameter():
