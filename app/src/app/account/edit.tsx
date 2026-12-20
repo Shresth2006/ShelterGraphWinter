@@ -8,6 +8,7 @@ import { TextField } from "@/components/ui/Inputs";
 import { TopAppBar } from "@/components/ui/NavigationChrome";
 import { NoticeBanner } from "@/components/ui/NoticeBanner";
 import { PaperBackground } from "@/components/ui/PaperBackground";
+import { useMembership } from "@/auth/MembershipProvider";
 import { useAppStore } from "@/state/appStore";
 import { space } from "@/theme/tokens";
 
@@ -19,14 +20,31 @@ export const profileEditSchema = z.object({
 export default function EditProfileScreen(): ReactElement {
   const { t } = useTranslation();
   const router = useRouter();
+  const { membership, saveProfile } = useMembership();
   const profile = useAppStore((s) => s.profile);
   const updateProfile = useAppStore((s) => s.updateProfile);
 
-  const [displayName, setDisplayName] = useState(profile.displayName ?? "");
-  const [phone, setPhone] = useState(profile.phone ?? "");
+  const [displayName, setDisplayName] = useState(
+    membership?.profile?.fullName ?? profile.displayName ?? "",
+  );
+  const [phone, setPhone] = useState(membership?.profile?.phone ?? profile.phone ?? "");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
-  const handleSave = () => {
+  const handleSave = async () => {
+    if (membership) {
+      setBusy(true);
+      setError("");
+      try {
+        await saveProfile({ fullName: displayName.trim(), phone: phone.replace(/[\s()-]/g, "") });
+        router.back();
+      } catch {
+        setError(t("msg.profileSaveFailed"));
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
     const parsed = profileEditSchema.safeParse({ displayName, phone });
     if (!parsed.success) {
       setError(t("msg.unexpectedError"));
@@ -44,7 +62,10 @@ export default function EditProfileScreen(): ReactElement {
     <PaperBackground>
       <TopAppBar title={t("title.editProfile")} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={styles.content}>
-        <NoticeBanner variant="info" message={t("msg.savedPhoneOnly")} />
+        <NoticeBanner
+          variant="info"
+          message={t(membership ? "legal.profilePrivacy" : "msg.savedPhoneOnly")}
+        />
         <TextField
           label={t("label.displayName")}
           value={displayName}
@@ -52,12 +73,12 @@ export default function EditProfileScreen(): ReactElement {
           error={error || undefined}
         />
         <TextField
-          label={t("label.phone")}
+          label={t(membership ? "label.internationalPhone" : "label.phone")}
           value={phone}
           onChangeText={setPhone}
           keyboardType="phone-pad"
         />
-        <ButtonPrimary label={t("btn.save")} onPress={handleSave} />
+        <ButtonPrimary label={t("btn.save")} loading={busy} onPress={handleSave} />
       </ScrollView>
     </PaperBackground>
   );

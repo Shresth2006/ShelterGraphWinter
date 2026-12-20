@@ -1,8 +1,12 @@
+import { useEffect, useState, useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement } from "react";
-import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { color, radius, space } from "@/theme/tokens";
+import { Animated, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { radius, space } from "@/theme/tokens";
+import { useMotion } from "@/theme/useMotion";
 import { getTypographyStyle } from "@/theme/typography";
 import { Text } from "./Text";
+import { ShelterLandscape } from "./ShelterLandscape";
 import { WatercolorRibbon, type WatercolorRibbonVariant } from "./WatercolorWash";
 
 export interface HeroNumeralProps {
@@ -11,6 +15,7 @@ export interface HeroNumeralProps {
   caption?: string;
   accessibilityLabel: string;
   showHairlines?: boolean;
+  shelterLandscape?: boolean;
   ribbonVariant?: WatercolorRibbonVariant;
   showRibbon?: boolean;
   testID?: string;
@@ -31,44 +36,71 @@ export function HeroNumeral({
   accessibilityLabel,
   ribbonVariant = "sunrise",
   showRibbon = true,
+  shelterLandscape = false,
   testID,
   style,
 }: HeroNumeralProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const text = String(value);
+  const [opacity] = useState(() => new Animated.Value(1));
+  const { reduceMotion } = useMotion();
+  useEffect(() => {
+    if (reduceMotion) return;
+    opacity.setValue(0.7);
+    Animated.timing(opacity, { toValue: 1, duration: 180, useNativeDriver: true }).start();
+  }, [text, opacity, reduceMotion]);
   const baseStyle = getTypographyStyle("displayXl", true);
-  const fontSize = computeHeroFontSize(text);
+  const fontSize = shelterLandscape ? 52 : computeHeroFontSize(text);
   const lineHeight = Math.round(fontSize * 1.02);
-  const letterSpacing = Number((fontSize * -0.025).toFixed(2));
+  const letterSpacing = 0;
 
   return (
     <View
       testID={testID}
       accessible
       accessibilityRole="text"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={caption ? `${accessibilityLabel}, ${caption}` : accessibilityLabel}
       style={[styles.container, style]}
     >
-      {showRibbon ? (
+      {shelterLandscape ? (
+        <View pointerEvents="none" style={styles.landscape}>
+          <ShelterLandscape />
+        </View>
+      ) : showRibbon ? (
         <View style={styles.ribbonWrap} pointerEvents="none">
           <WatercolorRibbon variant={ribbonVariant} height={112} opacity={0.35} />
         </View>
       ) : null}
-      <Text variant="labelEyebrow" tone="muted">
+      <Text
+        variant="labelEyebrow"
+        tone="muted"
+        style={shelterLandscape ? styles.capacityText : undefined}
+      >
         {kicker}
       </Text>
-      <Text
-        variant="displayXl"
-        tone="default"
-        italic
-        numberOfLines={1}
-        adjustsFontSizeToFit
-        minimumFontScale={0.6}
-        style={[baseStyle, { fontSize, lineHeight, letterSpacing }]}
-      >
-        {text}
-      </Text>
+      <Animated.View style={{ opacity }}>
+        <Text
+          variant="displayXl"
+          tone="primary"
+          numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
+          style={[
+            baseStyle,
+            { fontSize, lineHeight, letterSpacing },
+            shelterLandscape ? styles.capacityText : undefined,
+          ]}
+        >
+          {text}
+        </Text>
+      </Animated.View>
       {caption ? (
-        <Text variant="captionItalic" tone="muted" numberOfLines={1}>
+        <Text
+          variant="captionItalic"
+          tone="muted"
+          style={shelterLandscape ? styles.capacityText : undefined}
+        >
           {caption}
         </Text>
       ) : null}
@@ -76,20 +108,23 @@ export function HeroNumeral({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    position: "relative",
-    overflow: "hidden",
-    backgroundColor: color.surface,
-    borderRadius: radius.lg,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-    gap: space.xs,
-  },
-  ribbonWrap: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      position: "relative",
+      overflow: "hidden",
+      backgroundColor: color.surfaceAlt2,
+      borderRadius: radius.lg,
+      paddingHorizontal: space.lg,
+      paddingVertical: space.md,
+      gap: space.xs,
+    },
+    capacityText: { maxWidth: "55%" },
+    landscape: { position: "absolute", right: 0, top: 0, bottom: 0, width: "45%" },
+    ribbonWrap: {
+      position: "absolute",
+      top: 0,
+      left: 0,
+      right: 0,
+    },
+  });

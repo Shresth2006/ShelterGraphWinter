@@ -51,6 +51,10 @@ export function createSession(
           if (!token || current !== generation) return null;
           return accept(await refresh(token), current);
         })
+        .catch((error: unknown) => {
+          if (current !== generation) return null;
+          throw error;
+        })
         .finally(() => {
           pending = undefined;
         });
@@ -68,6 +72,8 @@ export function createSession(
   return { accept, getAccessToken, logout };
 }
 
+export class SessionExpiredError extends Error {}
+
 export async function requestTokens(
   url: string,
   parameters: Record<string, string>,
@@ -82,7 +88,9 @@ export async function requestTokens(
       signal: controller.signal,
     });
     if (!response.ok) {
-      throw new Error(response.status >= 500 ? "Sign-in service unavailable" : "Sign-in required");
+      if (response.status === 400 || response.status === 401)
+        throw new SessionExpiredError("Sign-in required");
+      throw new Error("Sign-in service unavailable");
     }
     const result = (await response.json()) as Partial<Tokens>;
     if (

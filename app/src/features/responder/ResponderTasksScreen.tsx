@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
@@ -28,10 +30,12 @@ import { queryKeys } from "@/state/queryClient";
 import { useApiMutation } from "@/state/useApiMutation";
 import { useOnlineFocusWiring, usePollWhileFocused } from "@/state/useOnlineFocus";
 import { TEST_IDS } from "@/testing/ids";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { useScreenCaptureGuard } from "./useScreenCaptureGuard";
 
 export function ResponderTasksScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   // J7 privacy: block screenshots while viewing privileged pickup coordinates
   useScreenCaptureGuard();
 
@@ -192,6 +196,15 @@ export function ResponderTasksScreen(): ReactElement {
               <StatusBadge status={activeAssignment.status} />
             </View>
             <Text variant="bodyMd">{destName}</Text>
+            {pickupQuery.data &&
+            "requesterContact" in pickupQuery.data &&
+            pickupQuery.data.requesterContact ? (
+              <View>
+                <Text variant="label">{t("label.requesterContact")}</Text>
+                <Text>{pickupQuery.data.requesterContact.fullName}</Text>
+                <Text>{pickupQuery.data.requesterContact.phone}</Text>
+              </View>
+            ) : null}
             <Text variant="dataSm" tone="muted">
               {estEta !== null ? formatEta(estEta, lang) : t("label.etaUnavailable")}
             </Text>
@@ -294,68 +307,69 @@ export function ResponderTasksScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
-  content: {
-    padding: space.gutter,
-    gap: space.md,
-    paddingBottom: space.xxl,
-  },
-  pad: {
-    padding: space.gutter,
-    gap: space.md,
-  },
-  jobCard: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.cardPadding,
-    gap: space.sm,
-  },
-  jobTopRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  jobTitle: {
-    flex: 1,
-  },
-  detailsCard: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.md,
-    gap: space.xs,
-  },
-  detailsHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  detailsBody: {
-    gap: space.xs,
-    paddingTop: space.xs,
-  },
-  freshnessWrap: {
-    alignItems: "flex-start",
-  },
-  sheetBody: {
-    gap: space.md,
-  },
-  skeletonWrap: {
-    padding: space.gutter,
-    gap: space.md,
-  },
-  skeletonHero: {
-    height: 150,
-    backgroundColor: color.tintNeutral,
-    borderRadius: radius.lg,
-  },
-  skeletonBox: {
-    height: 180,
-    backgroundColor: color.tintNeutral,
-    borderRadius: radius.lg,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: "transparent",
+    },
+    content: {
+      padding: space.gutter,
+      gap: space.md,
+      paddingBottom: space.xxl,
+    },
+    pad: {
+      padding: space.gutter,
+      gap: space.md,
+    },
+    jobCard: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.cardPadding,
+      gap: space.sm,
+    },
+    jobTopRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: space.sm,
+    },
+    jobTitle: {
+      flex: 1,
+    },
+    detailsCard: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.md,
+      gap: space.xs,
+    },
+    detailsHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    detailsBody: {
+      gap: space.xs,
+      paddingTop: space.xs,
+    },
+    freshnessWrap: {
+      alignItems: "flex-start",
+    },
+    sheetBody: {
+      gap: space.md,
+    },
+    skeletonWrap: {
+      padding: space.gutter,
+      gap: space.md,
+    },
+    skeletonHero: {
+      height: 150,
+      backgroundColor: color.tintNeutral,
+      borderRadius: radius.lg,
+    },
+    skeletonBox: {
+      height: 180,
+      backgroundColor: color.tintNeutral,
+      borderRadius: radius.lg,
+    },
+  });

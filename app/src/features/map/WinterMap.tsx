@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -5,7 +7,7 @@ import { ButtonSecondary } from "@/components/ui/Button";
 import { DashedDivider } from "@/components/ui/HairlineGrid";
 import { NoticeBanner } from "@/components/ui/NoticeBanner";
 import { Text } from "@/components/ui/Text";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import type { WinterMapProps } from "./WinterMap.types";
 
 export type { WinterMapProps };
@@ -23,6 +25,8 @@ export function WinterMap({
   style,
   testID,
 }: WinterMapProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
 
   return (
@@ -71,25 +75,26 @@ export function WinterMap({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    minHeight: 200,
-    backgroundColor: color.surfaceAlt2,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-    justifyContent: "space-between",
-  },
-  centerBox: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: space.md,
-    gap: space.sm,
-  },
-  attributionBar: {
-    backgroundColor: color.surfaceAlt,
-    paddingHorizontal: space.md,
-    paddingVertical: space.xs,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      minHeight: 200,
+      backgroundColor: color.surfaceAlt2,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+      justifyContent: "space-between",
+    },
+    centerBox: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      padding: space.md,
+      gap: space.sm,
+    },
+    attributionBar: {
+      backgroundColor: color.surfaceAlt,
+      paddingHorizontal: space.md,
+      paddingVertical: space.xs,
+    },
+  });

@@ -1,6 +1,35 @@
 import type { LocaleKey } from "./en";
 
 export const hi: Record<LocaleKey, string> = {
+  "label.capacityShelters":
+    "{{count}} \u0906\u0936\u094d\u0930\u092f\u094b\u0902 \u092e\u0947\u0902",
+  "title.demoAccess": "\u0921\u0947\u092e\u094b \u092a\u0939\u0941\u0901\u091a",
+  "msg.demoAccessInfo":
+    "\u0921\u0947\u092e\u094b \u0916\u093e\u0924\u0947 \u0915\u093e \u0909\u092a\u092f\u094b\u0917 \u0915\u0930\u0947\u0902\u0964",
+  "btn.copyDemoEmail": "\u0908\u092e\u0947\u0932 \u0915\u0949\u092a\u0940",
+  "btn.copyDemoPassword": "\u092a\u093e\u0938\u0935\u0930\u094d\u0921 \u0915\u0949\u092a\u0940",
+  "msg.demoCopied": "\u0915\u0949\u092a\u0940 \u0939\u0941\u0906",
+
+  "label.requesterContact":
+    "\u0905\u0928\u0941\u0930\u094b\u0927\u0915\u0930\u094d\u0924\u093e \u0938\u0902\u092a\u0930\u094d\u0915",
+  "title.appearance": "\u0930\u0942\u092a",
+  "label.appearanceLight": "\u0939\u0932\u094d\u0915\u093e",
+  "label.appearanceDark": "\u0917\u0939\u0930\u093e",
+  "label.appearanceSystem": "\u0938\u093f\u0938\u094d\u091f\u092e",
+
+  "title.completeProfile":
+    "\u0905\u092a\u0928\u0940 \u092a\u094d\u0930\u094b\u092b\u093c\u093e\u0907\u0932 \u092a\u0942\u0930\u0940 \u0915\u0930\u0947\u0902",
+  "legal.profilePrivacy":
+    "\u0906\u092a\u0915\u093e \u0928\u093e\u092e \u0914\u0930 \u092b\u093c\u094b\u0928 \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0939\u0948\u0964",
+  "label.fullName": "\u092a\u0942\u0930\u093e \u0928\u093e\u092e",
+  "label.internationalPhone":
+    "\u0905\u0902\u0924\u0930\u0930\u093e\u0937\u094d\u091f\u094d\u0930\u0940\u092f \u092b\u093c\u094b\u0928",
+  "btn.profileContinue": "\u091c\u093e\u0930\u0940 \u0930\u0916\u0947\u0902",
+  "msg.invalidProfile":
+    "\u0938\u0939\u0940 \u0928\u093e\u092e \u0914\u0930 \u092b\u093c\u094b\u0928 \u0926\u0930\u094d\u091c \u0915\u0930\u0947\u0902\u0964",
+  "msg.profileSaveFailed":
+    "\u092b\u093f\u0930 \u0915\u094b\u0936\u093f\u0936 \u0915\u0930\u0947\u0902\u0964",
+
   // App & Navigation
   "title.app": "विंटरलिंक",
   "title.shelters": "पास के आश्रय",
@@ -46,7 +75,7 @@ export const hi: Record<LocaleKey, string> = {
   "btn.devPanel": "डेव पैनल",
   "btn.getHelp": "मदद लें",
   "btn.getHelpHere": "यहाँ मदद लें",
-  "btn.report": "बताएं",
+  "btn.report": "किसी की सूचना",
   "btn.filter": "फ़िल्टर",
   "btn.seeAll": "सभी देखें",
   "btn.showLess": "कम देखें",
@@ -327,7 +356,8 @@ export const hi: Record<LocaleKey, string> = {
   "msg.routeUnavailable": "दूरी के लिए लोकेशन चालू करें।",
   "msg.estimateWarning": "केवल सीधी दूरी का अनुमान।",
   "msg.bedsNotHeld": "पुष्टि होने तक बिस्तर सुरक्षित नहीं रहते।",
-  "msg.consentSelf": "केवल बचाव दल आपकी सटीक लोकेशन देख पाएंगे।",
+  "msg.consentSelf":
+    "\u092c\u091a\u093e\u0935\u0915\u0930\u094d\u092e\u0940 \u0938\u091f\u0940\u0915 \u0932\u094b\u0915\u0947\u0936\u0928, \u0928\u093e\u092e \u0914\u0930 \u092b\u093c\u094b\u0928 \u0926\u0947\u0916 \u0938\u0915\u0924\u0947 \u0939\u0948\u0902\u0964",
   "msg.consentReport": "केवल अनुमानित क्षेत्र साझा किया जाता है।",
   "msg.gpsUnavailable": "GPS उपलब्ध नहीं · नक्शे पर पिन चुनें।",
   "msg.gpsDenied": "GPS बंद है · अनुमति दें या नक्शे पर चुनें।",

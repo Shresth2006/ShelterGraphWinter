@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, View } from "react-native";
@@ -22,13 +24,15 @@ import { queryKeys } from "@/state/queryClient";
 import { useMapSelectionStore } from "@/state/stores";
 import { useOnlineFocusWiring } from "@/state/useOnlineFocus";
 import { TEST_IDS } from "@/testing/ids";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { CoordinatorHeaderStrip } from "./CoordinatorHeaderStrip";
 import { useCloseShelterMutation } from "./mutations";
 
 type ShelterFilter = "ALL" | "OPEN" | "CLOSED" | "NEAR_FULL";
 
 export function CoordinatorSheltersScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
   const { workspaceId, isMockMode } = useEffectiveSession();
@@ -195,20 +199,21 @@ export function CoordinatorSheltersScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  header: {
-    padding: space.gutter,
-  },
-  cardWrap: {
-    paddingHorizontal: space.gutter,
-    paddingBottom: space.sm,
-  },
-  sheetBody: {
-    gap: space.md,
-  },
-  affectedRow: {
-    padding: space.sm,
-    borderRadius: radius.md,
-    backgroundColor: color.surfaceAlt,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    header: {
+      padding: space.gutter,
+    },
+    cardWrap: {
+      paddingHorizontal: space.gutter,
+      paddingBottom: space.sm,
+    },
+    sheetBody: {
+      gap: space.md,
+    },
+    affectedRow: {
+      padding: space.sm,
+      borderRadius: radius.md,
+      backgroundColor: color.surfaceAlt,
+    },
+  });

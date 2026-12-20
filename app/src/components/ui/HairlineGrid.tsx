@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { Children, type ReactElement, type ReactNode } from "react";
 import {
   StyleSheet,
@@ -78,6 +80,8 @@ export function HairlineGrid({
   children,
   testID,
 }: HairlineGridProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { width } = useWindowDimensions();
   const effectiveCols = resolveGridColumns(columns, width, collapseAtSmallWidth);
   const items = Children.toArray(children);
@@ -112,6 +116,8 @@ export function HairlineGrid({
  * SVG dashed separator (8 on / 8 off, 1px border color) per design.md §4.
  */
 export function DashedDivider({ style }: { style?: StyleProp<ViewStyle> }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   return (
     <View style={[styles.dashedSvgWrap, style]}>
       <Svg width="100%" height={2}>
@@ -138,6 +144,8 @@ export function Divider({
   dashed?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   if (!vertical && dashed) {
     return <DashedDivider style={style} />;
   }
@@ -157,6 +165,8 @@ export function Strip({
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   return (
     <View testID={testID} style={[styles.strip, style]}>
       <Text
@@ -172,50 +182,51 @@ export function Strip({
   );
 }
 
-const styles = StyleSheet.create({
-  gridContainer: {
-    gap: space.sm,
-  },
-  row: {
-    flexDirection: "row",
-    gap: space.sm,
-  },
-  slot: {
-    flex: 1,
-    backgroundColor: color.surfaceAlt2,
-    borderRadius: radius.md,
-    overflow: "hidden",
-  },
-  filler: {
-    backgroundColor: "transparent",
-  },
-  dashedSvgWrap: {
-    width: "100%",
-    height: 2,
-    justifyContent: "center",
-  },
-  dividerHorizontal: {
-    height: 1,
-    width: "100%",
-    backgroundColor: color.border,
-  },
-  dividerVertical: {
-    width: 1,
-    height: "100%",
-    backgroundColor: color.border,
-  },
-  strip: {
-    minHeight: 34,
-    backgroundColor: color.tintAtmospheric,
-    borderRadius: radius.full,
-    paddingHorizontal: space.md,
-    paddingVertical: space.xs,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  stripLabel: {
-    flex: 1,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    gridContainer: {
+      gap: space.sm,
+    },
+    row: {
+      flexDirection: "row",
+      gap: space.sm,
+    },
+    slot: {
+      flex: 1,
+      backgroundColor: color.surfaceAlt2,
+      borderRadius: radius.md,
+      overflow: "hidden",
+    },
+    filler: {
+      backgroundColor: "transparent",
+    },
+    dashedSvgWrap: {
+      width: "100%",
+      height: 2,
+      justifyContent: "center",
+    },
+    dividerHorizontal: {
+      height: 1,
+      width: "100%",
+      backgroundColor: color.border,
+    },
+    dividerVertical: {
+      width: 1,
+      height: "100%",
+      backgroundColor: color.border,
+    },
+    strip: {
+      minHeight: 34,
+      backgroundColor: color.tintAtmospheric,
+      borderRadius: radius.full,
+      paddingHorizontal: space.md,
+      paddingVertical: space.xs,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: space.sm,
+    },
+    stripLabel: {
+      flex: 1,
+    },
+  });

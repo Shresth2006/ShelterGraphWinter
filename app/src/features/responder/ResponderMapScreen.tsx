@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, StyleSheet, View } from "react-native";
@@ -15,13 +17,15 @@ import type { MapLineItem, MapMarkerItem } from "@/features/map/WinterMap.types"
 import { DEMO_ROUTE_POLYLINES } from "@/mocks/fixtures/data";
 import { queryKeys } from "@/state/queryClient";
 import { TEST_IDS } from "@/testing/ids";
-import { color, space } from "@/theme/tokens";
+import { space } from "@/theme/tokens";
 import { useScreenCaptureGuard } from "./useScreenCaptureGuard";
 import { useSimulatedVehicle } from "./useSimulatedVehicle";
 import { useEffectiveSession } from "@/auth/RoleGate";
 import { usePrivatePickup } from "@/query/privatePickup";
 
 export function ResponderMapScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   useScreenCaptureGuard();
   const { isMockMode } = useEffectiveSession();
@@ -210,29 +214,30 @@ export function ResponderMapScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: color.surface,
-  },
-  emptyPad: {
-    flex: 1,
-    padding: space.md,
-    backgroundColor: color.surface,
-  },
-  sharingBar: {
-    backgroundColor: color.surfaceAlt,
-  },
-  togglePad: {
-    padding: space.sm,
-  },
-  mapWrap: {
-    flex: 1,
-  },
-  footer: {
-    padding: space.md,
-    borderTopWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: color.surface,
+    },
+    emptyPad: {
+      flex: 1,
+      padding: space.md,
+      backgroundColor: color.surface,
+    },
+    sharingBar: {
+      backgroundColor: color.surfaceAlt,
+    },
+    togglePad: {
+      padding: space.sm,
+    },
+    mapWrap: {
+      flex: 1,
+    },
+    footer: {
+      padding: space.md,
+      borderTopWidth: 1,
+      borderColor: color.border,
+      backgroundColor: color.surface,
+    },
+  });

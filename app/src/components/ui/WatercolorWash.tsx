@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement, ReactNode } from "react";
 import {
   Image,
@@ -7,7 +9,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { color, radius } from "@/theme/tokens";
+import { radius } from "@/theme/tokens";
 import ribbonDusk from "../../../assets/watercolor/ribbon-dusk.webp";
 import ribbonSunrise from "../../../assets/watercolor/ribbon-sunrise.webp";
 
@@ -53,6 +55,8 @@ export function WatercolorWash({
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   return (
     <View
       accessible={false}
@@ -79,6 +83,8 @@ export function WatercolorRibbon({
   opacity?: number;
   style?: StyleProp<ViewStyle>;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   return (
     <View
       pointerEvents="none"
@@ -96,25 +102,26 @@ export function WatercolorRibbon({
   );
 }
 
-const styles = StyleSheet.create({
-  circleWrap: {
-    position: "relative",
-    overflow: "hidden",
-    backgroundColor: color.primaryStrong,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  overlayCenter: {
-    ...StyleSheet.absoluteFill,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  ribbonWrap: {
-    width: "100%",
-    overflow: "hidden",
-  },
-  ribbonImg: {
-    width: "100%",
-    height: "100%",
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    circleWrap: {
+      position: "relative",
+      overflow: "hidden",
+      backgroundColor: color.primaryStrong,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    overlayCenter: {
+      ...StyleSheet.absoluteFill,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    ribbonWrap: {
+      width: "100%",
+      overflow: "hidden",
+    },
+    ribbonImg: {
+      width: "100%",
+      height: "100%",
+    },
+  });

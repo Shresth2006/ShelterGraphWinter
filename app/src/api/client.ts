@@ -3,6 +3,7 @@ import type { components } from "./types";
 export type Shelter = components["schemas"]["Shelter"];
 export type Request = components["schemas"]["Request"];
 export type CommunityRequest = components["schemas"]["CommunityRequest"];
+export type UserProfile = components["schemas"]["UserProfile"];
 export type Membership = components["schemas"]["Membership"];
 export type PublicShelter = components["schemas"]["PublicShelter"];
 export type VerifyRequestInput = components["schemas"]["VerifyRequestInput"];
@@ -131,6 +132,13 @@ export function createApiClient(
     getMembership: (accessToken: string) =>
       requestJson<Membership>("/me", {
         headers: { Authorization: `Bearer ${accessToken}` },
+      }),
+    updateProfile: (profile: UserProfile, accessToken: string) =>
+      requestJson<Membership>("/me", {
+        method: "PATCH",
+        headers: { Authorization: `Bearer ${accessToken}` },
+        body: JSON.stringify(profile),
+        cache: "no-store",
       }),
     getRequestPickup: (id: string, accessToken: string) =>
       requestJson<components["schemas"]["PrivatePickupView"]>(

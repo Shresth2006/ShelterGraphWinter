@@ -175,7 +175,14 @@ module.exports = defineConfig([
   },
   {
     files: ["src/components/**/*.{ts,tsx}", "src/features/**/*.{ts,tsx}"],
-    ignores: ["src/features/lab/**", "src/features/responder/useSimulatedVehicle.ts"],
+    ignores: [
+      "src/features/lab/**",
+      "src/features/responder/useSimulatedVehicle.ts",
+      "src/components/ui/Button.tsx",
+      "src/components/ui/NavigationChrome.tsx",
+      "src/components/ui/HeroNumeral.tsx",
+      "src/components/ui/PaperBackground.tsx",
+    ],
     rules: {
       "no-restricted-imports": [
         "error",
@@ -184,7 +191,7 @@ module.exports = defineConfig([
             {
               name: "react-native",
               importNames: ["Animated", "LayoutAnimation"],
-              message: "Animations are banned by design.md (duration-0 instant states only).",
+              message: "Use shared, reduced-motion-aware controls for native animations.",
             },
           ],
         },

@@ -1,5 +1,6 @@
 import type { StyleSpecification } from "maplibre-gl";
 import { environment } from "@/config/environment";
+import type { ThemeColors } from "@/theme/appearance";
 import { color } from "@/theme/tokens";
 import { MAP_STYLE } from "./mapConfig";
 
@@ -19,39 +20,39 @@ export interface MapLibreStyleLike {
   [key: string]: unknown;
 }
 
-let cachedStyle: StyleSpecification | null = null;
+const cachedStyles = new Map<string, StyleSpecification>();
 
 /**
  * Repaints an OpenStreetMap / OpenFreeMap vector style layer with design.md v3 map tokens
  * and hides noisy POI, transit, and aeroway clutter.
  */
-export function patchLayer(layer: StyleLayerLike): StyleLayerLike {
+export function patchLayer(layer: StyleLayerLike, palette: ThemeColors = color): StyleLayerLike {
   const id = String(layer.id ?? "").toLowerCase();
   const paint: Record<string, unknown> = { ...(layer.paint ?? {}) };
   const layout: Record<string, unknown> = { ...(layer.layout ?? {}) };
 
   if (layer.type === "background") {
-    paint["background-color"] = color.mapLand;
+    paint["background-color"] = palette.mapLand;
   } else if (layer.type === "fill" && /water/.test(id)) {
-    paint["fill-color"] = color.mapWater;
+    paint["fill-color"] = palette.mapWater;
   } else if (layer.type === "fill" && /(park|wood|forest|grass|landcover|green|garden)/.test(id)) {
-    paint["fill-color"] = color.mapPark;
+    paint["fill-color"] = palette.mapPark;
   } else if (layer.type === "fill" && /building/.test(id)) {
-    paint["fill-color"] = color.mapBuilding;
-    paint["fill-outline-color"] = color.mapRoadCasing;
+    paint["fill-color"] = palette.mapBuilding;
+    paint["fill-outline-color"] = palette.mapRoadCasing;
   } else if (
     layer.type === "line" &&
     /(road|street|motorway|trunk|primary|secondary|tertiary|minor|service|path|bridge|tunnel)/.test(
       id,
     )
   ) {
-    paint["line-color"] = /casing/.test(id) ? color.mapRoadCasing : color.mapRoad;
+    paint["line-color"] = /casing/.test(id) ? palette.mapRoadCasing : palette.mapRoad;
   } else if (layer.type === "symbol") {
     if (/(poi|transit|aeroway|rail|subway)/.test(id)) {
       layout.visibility = "none";
     } else {
-      paint["text-color"] = color.mapLabel;
-      paint["text-halo-color"] = color.mapLabelHalo;
+      paint["text-color"] = palette.mapLabel;
+      paint["text-halo-color"] = palette.mapLabelHalo;
       paint["text-halo-width"] = 1.2;
     }
   }
@@ -69,7 +70,10 @@ export function patchLayer(layer: StyleLayerLike): StyleLayerLike {
  */
 export async function loadWinterStyle(
   styleUrl: string = environment.mapStyleUrl,
+  palette: ThemeColors = color,
 ): Promise<string | StyleSpecification> {
+  const cacheKey = `${styleUrl}|${palette.mapLand}`;
+  const cachedStyle = cachedStyles.get(cacheKey);
   if (cachedStyle) return cachedStyle;
   if (!styleUrl || styleUrl.includes("REPLACE_ME")) return MAP_STYLE;
 
@@ -82,9 +86,9 @@ export async function loadWinterStyle(
     if (!raw || !Array.isArray(raw.layers)) return MAP_STYLE;
     const patched = {
       ...raw,
-      layers: raw.layers.map(patchLayer),
+      layers: raw.layers.map((layer) => patchLayer(layer, palette)),
     } as unknown as StyleSpecification;
-    cachedStyle = patched;
+    cachedStyles.set(cacheKey, patched);
     return patched;
   } catch {
     return MAP_STYLE;

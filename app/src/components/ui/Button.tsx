@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import {
   createContext,
   useCallback,
@@ -9,9 +11,19 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import {
+  Animated,
+  Platform,
+  Vibration,
+  Pressable,
+  StyleSheet,
+  View,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { useMotion } from "@/theme/useMotion";
 import { reportUiError } from "@/lib/logger";
-import { color, componentRecipes, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { Icon, type WinterIconName, type IconVariant } from "./Icon";
 import { Text } from "./Text";
 
@@ -98,6 +110,29 @@ function usePressGuard(
   return { isDisabled: disabled || loading || locked, handlePress };
 }
 
+function usePressSpring() {
+  const { reduceMotion } = useMotion();
+  const [scale] = useState(() => new Animated.Value(1));
+  const animate = (toValue: number) => {
+    if (reduceMotion) return;
+    Animated.spring(scale, {
+      toValue,
+      stiffness: 500,
+      damping: 30,
+      mass: 0.7,
+      useNativeDriver: true,
+    }).start();
+  };
+  return {
+    scale,
+    onPressIn: () => {
+      if (Platform.OS === "android" && !reduceMotion) Vibration.vibrate(8);
+      animate(0.97);
+    },
+    onPressOut: () => animate(1),
+  };
+}
+
 export function ButtonPrimary({
   label,
   onPress,
@@ -111,47 +146,59 @@ export function ButtonPrimary({
   style,
   fullWidth = true,
 }: ButtonProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const guard = useContext(RedGuardContext);
   useEffect(() => guard?.registerPrimary(), [guard]);
 
   const { isDisabled, handlePress } = usePressGuard(onPress, pressLockMs, disabled, loading);
+  const spring = usePressSpring();
   const displayLabel = loading ? t("btn.working") : label;
 
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? displayLabel}
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
-      disabled={isDisabled}
-      onPress={handlePress}
-      style={({ pressed }) => [
-        styles.baseButton,
-        fullWidth ? styles.fullWidth : undefined,
-        isDisabled ? styles.disabledButton : pressed ? styles.primaryPressed : styles.primaryButton,
-        pressed && !isDisabled ? styles.pressedScale : undefined,
-        style,
-      ]}
+    <Animated.View
+      style={[fullWidth ? styles.fullWidth : undefined, { transform: [{ scale: spring.scale }] }]}
     >
-      {icon && !loading ? (
-        <Icon
-          name={icon}
-          variant={iconVariant}
-          size={18}
-          colorToken={isDisabled ? "onSurfaceMuted" : "onPrimary"}
-        />
-      ) : null}
-      <Text
-        variant="button"
-        style={{
-          color: isDisabled ? color.onSurfaceMuted : color.onPrimary,
-        }}
-        numberOfLines={2}
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? displayLabel}
+        accessibilityState={{ disabled: isDisabled, busy: loading }}
+        disabled={isDisabled}
+        onPress={handlePress}
+        onPressIn={spring.onPressIn}
+        onPressOut={spring.onPressOut}
+        style={({ pressed }) => [
+          styles.baseButton,
+          fullWidth ? styles.fullWidth : undefined,
+          isDisabled
+            ? styles.disabledButton
+            : pressed
+              ? styles.primaryPressed
+              : styles.primaryButton,
+          style,
+        ]}
       >
-        {displayLabel}
-      </Text>
-    </Pressable>
+        {icon && !loading ? (
+          <Icon
+            name={icon}
+            variant={iconVariant}
+            size={18}
+            colorToken={isDisabled ? "onSurfaceMuted" : "onPrimary"}
+          />
+        ) : null}
+        <Text
+          variant="button"
+          style={{
+            color: isDisabled ? color.onSurfaceMuted : color.onPrimary,
+          }}
+          numberOfLines={2}
+        >
+          {displayLabel}
+        </Text>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -168,50 +215,58 @@ export function ButtonSecondary({
   style,
   fullWidth = true,
 }: ButtonProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const { isDisabled, handlePress } = usePressGuard(onPress, pressLockMs, disabled, loading);
+  const spring = usePressSpring();
   const displayLabel = loading ? t("btn.working") : label;
 
   return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? displayLabel}
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
-      disabled={isDisabled}
-      onPress={handlePress}
-      style={({ pressed }) => [
-        styles.baseButton,
-        fullWidth ? styles.fullWidth : undefined,
-        isDisabled
-          ? styles.disabledButton
-          : pressed
-            ? styles.secondaryPressed
-            : styles.secondaryButton,
-        pressed && !isDisabled ? styles.pressedScale : undefined,
-        style,
-      ]}
+    <Animated.View
+      style={[fullWidth ? styles.fullWidth : undefined, { transform: [{ scale: spring.scale }] }]}
     >
-      <View style={styles.innerRow}>
-        {icon && !loading ? (
-          <Icon
-            name={icon}
-            variant={iconVariant}
-            size={18}
-            colorToken={isDisabled ? "onSurfaceMuted" : "primaryStrong"}
-          />
-        ) : null}
-        <Text
-          variant="button"
-          style={{
-            color: isDisabled ? color.onSurfaceMuted : color.primaryStrong,
-          }}
-          numberOfLines={2}
-        >
-          {displayLabel}
-        </Text>
-      </View>
-    </Pressable>
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? displayLabel}
+        accessibilityState={{ disabled: isDisabled, busy: loading }}
+        disabled={isDisabled}
+        onPress={handlePress}
+        onPressIn={spring.onPressIn}
+        onPressOut={spring.onPressOut}
+        style={({ pressed }) => [
+          styles.baseButton,
+          fullWidth ? styles.fullWidth : undefined,
+          isDisabled
+            ? styles.disabledButton
+            : pressed
+              ? styles.secondaryPressed
+              : styles.secondaryButton,
+          style,
+        ]}
+      >
+        <View style={styles.innerRow}>
+          {icon && !loading ? (
+            <Icon
+              name={icon}
+              variant={iconVariant}
+              size={18}
+              colorToken={isDisabled ? "onSurfaceMuted" : "primaryStrong"}
+            />
+          ) : null}
+          <Text
+            variant="button"
+            style={{
+              color: isDisabled ? color.onSurfaceMuted : color.primaryStrong,
+            }}
+            numberOfLines={2}
+          >
+            {displayLabel}
+          </Text>
+        </View>
+      </Pressable>
+    </Animated.View>
   );
 }
 
@@ -227,6 +282,8 @@ export function ButtonText({
   accessibilityLabel,
   style,
 }: Omit<ButtonProps, "fullWidth">): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const { isDisabled, handlePress } = usePressGuard(onPress, pressLockMs, disabled, loading);
   const displayLabel = loading ? t("btn.working") : label;
@@ -295,6 +352,8 @@ export function IconButton({
   accessibilityLabel,
   style,
 }: IconButtonProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   return (
     <Pressable
       testID={testID}
@@ -327,79 +386,82 @@ export function IconButton({
   );
 }
 
-const styles = StyleSheet.create({
-  baseButton: {
-    minHeight: 48,
-    minWidth: 48,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.sm,
-    borderRadius: radius.full,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.sm,
-  },
-  fullWidth: {
-    width: "100%",
-  },
-  innerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.sm,
-  },
-  primaryButton: {
-    backgroundColor: color.primaryStrong,
-    ...getElevationStyle("cta"),
-  },
-  primaryPressed: {
-    backgroundColor: componentRecipes.buttonPrimary.pressedBackground as string,
-  },
-  secondaryButton: {
-    backgroundColor: color.tintPrimary,
-  },
-  secondaryPressed: {
-    backgroundColor: componentRecipes.buttonSecondary.pressedBackground as string,
-  },
-  disabledButton: {
-    backgroundColor: color.surfaceAlt2,
-  },
-  pressedScale: {
-    transform: [{ scale: 0.98 }],
-  },
-  textButton: {
-    minHeight: 48,
-    minWidth: 48,
-    paddingHorizontal: space.xs,
-    paddingVertical: space.sm,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  textButtonPressed: {
-    backgroundColor: color.tintPrimary,
-  },
-  textPressedUnderline: {
-    textDecorationLine: "underline",
-  },
-  iconButton: {
-    width: 44,
-    height: 44,
-    minWidth: 44,
-    minHeight: 44,
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    ...getElevationStyle("iconButton"),
-  },
-  iconButtonActive: {
-    backgroundColor: color.primaryStrong,
-  },
-  iconButtonPressed: {
-    backgroundColor: color.surfaceAlt2,
-  },
-  disabledIconButton: {
-    backgroundColor: color.surfaceAlt2,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    baseButton: {
+      minHeight: 48,
+      minWidth: 48,
+      paddingHorizontal: space.lg,
+      paddingVertical: space.sm,
+      borderRadius: radius.md,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: space.sm,
+    },
+    fullWidth: {
+      width: "100%",
+    },
+    innerRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: space.sm,
+    },
+    primaryButton: {
+      backgroundColor: color.primaryStrong,
+      ...getElevationStyle("cta"),
+    },
+    primaryPressed: {
+      backgroundColor: color.primary,
+    },
+    secondaryButton: {
+      borderWidth: 1,
+      borderColor: color.border,
+      backgroundColor: color.surfaceAlt,
+    },
+    secondaryPressed: {
+      backgroundColor: color.surfaceAlt2,
+    },
+    disabledButton: {
+      backgroundColor: color.surfaceAlt2,
+    },
+    pressedScale: {
+      transform: [{ scale: 0.98 }],
+    },
+    textButton: {
+      minHeight: 48,
+      minWidth: 48,
+      paddingHorizontal: space.xs,
+      paddingVertical: space.sm,
+      borderRadius: radius.md,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    textButtonPressed: {
+      backgroundColor: color.tintPrimary,
+    },
+    textPressedUnderline: {
+      textDecorationLine: "underline",
+    },
+    iconButton: {
+      width: 48,
+      height: 48,
+      minWidth: 48,
+      minHeight: 48,
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.full,
+      alignItems: "center",
+      justifyContent: "center",
+      ...getElevationStyle("iconButton"),
+    },
+    iconButtonActive: {
+      backgroundColor: color.primaryStrong,
+    },
+    iconButtonPressed: {
+      backgroundColor: color.surfaceAlt2,
+    },
+    disabledIconButton: {
+      backgroundColor: color.surfaceAlt2,
+    },
+  });

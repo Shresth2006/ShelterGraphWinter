@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useEffect, useMemo, useReducer, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -18,7 +20,7 @@ import type { MapCellItem, MapLineItem, MapMarkerItem } from "@/features/map/Win
 import type { SimulationComparisonMetrics } from "@/mocks/fixtures/data";
 import { queryKeys } from "@/state/queryClient";
 import { TEST_IDS } from "@/testing/ids";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { INITIAL_PLAYBACK_STATE, playbackReducer, type PlaybackSpeed } from "./playbackReducer";
 
 type LabLayer = "SHELTERS" | "DEMAND_GRID" | "FLOWS";
@@ -32,6 +34,8 @@ interface MetricRowSpec {
 }
 
 export function ResilienceLabScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const [state, dispatch] = useReducer(playbackReducer, INITIAL_PLAYBACK_STATE);
   const [seed, setSeed] = useState(4821);
@@ -349,53 +353,54 @@ export function ResilienceLabScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  pad: {
-    padding: space.gutter,
-  },
-  content: {
-    padding: space.gutter,
-    gap: space.md,
-    paddingBottom: space.xl,
-  },
-  table: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-    gap: 2,
-  },
-  tableHeaderRow: {
-    flexDirection: "row",
-    backgroundColor: color.tintNeutral,
-  },
-  tableRow: {
-    flexDirection: "row",
-    backgroundColor: color.surface,
-    gap: 2,
-  },
-  colMetric: {
-    flex: 2,
-    backgroundColor: color.surfaceAlt,
-    padding: space.sm,
-    justifyContent: "center",
-  },
-  colVal: {
-    flex: 1,
-    backgroundColor: color.surfaceAlt,
-    padding: space.sm,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cellWinner: {
-    backgroundColor: color.primaryStrong,
-  },
-  tableFooter: {
-    backgroundColor: color.tintNeutral,
-    padding: space.sm,
-  },
-  mapBox: {
-    height: 240,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    pad: {
+      padding: space.gutter,
+    },
+    content: {
+      padding: space.gutter,
+      gap: space.md,
+      paddingBottom: space.xl,
+    },
+    table: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+      gap: 2,
+    },
+    tableHeaderRow: {
+      flexDirection: "row",
+      backgroundColor: color.tintNeutral,
+    },
+    tableRow: {
+      flexDirection: "row",
+      backgroundColor: color.surface,
+      gap: 2,
+    },
+    colMetric: {
+      flex: 2,
+      backgroundColor: color.surfaceAlt,
+      padding: space.sm,
+      justifyContent: "center",
+    },
+    colVal: {
+      flex: 1,
+      backgroundColor: color.surfaceAlt,
+      padding: space.sm,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    cellWinner: {
+      backgroundColor: color.primaryStrong,
+    },
+    tableFooter: {
+      backgroundColor: color.tintNeutral,
+      padding: space.sm,
+    },
+    mapBox: {
+      height: 240,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+    },
+  });

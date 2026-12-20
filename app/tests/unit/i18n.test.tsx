@@ -87,7 +87,7 @@ describe("English and Hindi i18n (LANG-1 to LANG-10)", () => {
 
   it("applies Noto Devanagari, zero letterSpacing, and >=1.55x lineHeight in Hindi", () => {
     const bodyHi = getTypographyStyle("bodyMd", true, "hi");
-    expect(bodyHi.fontFamily).toBe("NotoSerifDevanagari_400Regular");
+    expect(bodyHi.fontFamily).toBe("NotoSansDevanagari_400Regular");
     expect(bodyHi.letterSpacing).toBe(0);
     expect(bodyHi.lineHeight).toBeGreaterThanOrEqual((bodyHi.fontSize ?? 16) * 1.55);
 

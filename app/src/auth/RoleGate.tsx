@@ -49,7 +49,7 @@ export function RoleGate({
   children: ReactNode;
 }): ReactElement {
   const { t } = useTranslation();
-  const { membership, role, unavailable } = useEffectiveSession();
+  const { membership, role, unavailable, isMockMode } = useEffectiveSession();
 
   useEffect(() => {
     // Guard logs role mismatches without leaking PII
@@ -58,6 +58,8 @@ export function RoleGate({
   if (unavailable || !membership) {
     return <ErrorState title={t("title.notAuthorized")} body={t("msg.noActiveMembership")} />;
   }
+
+  if (!isMockMode && !membership.profile) return <Redirect href="/complete-profile" />;
 
   if (membership.role !== allowedRole) {
     const home = roleHome(membership.role);

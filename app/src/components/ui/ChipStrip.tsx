@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement } from "react";
 import {
   PixelRatio,
@@ -8,7 +10,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { guardPressHandler } from "./Button";
 import { Icon, type WinterIconName } from "./Icon";
 import { Text } from "./Text";
@@ -41,6 +43,8 @@ export type ChipStripProps<T extends string> =
     });
 
 export function ChipStrip<T extends string>(props: ChipStripProps<T>): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { options, scrollable = false, testID, style } = props;
   const wrapForScale = PixelRatio.getFontScale() > 1.3;
   const isSegmented = props.mode !== "multi" && !scrollable && !wrapForScale;
@@ -147,61 +151,62 @@ export function ChipStrip<T extends string>(props: ChipStripProps<T>): ReactElem
   );
 }
 
-const styles = StyleSheet.create({
-  scrollContent: {
-    flexGrow: 1,
-    paddingHorizontal: space.xs,
-  },
-  strip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.sm,
-    minHeight: 48,
-  },
-  segmentedTrack: {
-    backgroundColor: color.tintNeutral,
-    borderRadius: radius.full,
-    padding: space.xs,
-    gap: space.xs,
-    minHeight: 48,
-  },
-  fullWidth: {
-    width: "100%",
-  },
-  wrap: {
-    flexWrap: "wrap",
-  },
-  chip: {
-    minHeight: 40,
-    minWidth: 48,
-    paddingHorizontal: space.md,
-    paddingVertical: space.xs,
-    borderRadius: radius.full,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.xs,
-  },
-  chipFlex: {
-    flex: 1,
-  },
-  chipActive: {
-    backgroundColor: color.tintPrimary,
-  },
-  chipInactive: {
-    backgroundColor: color.tintNeutral,
-  },
-  segmentActive: {
-    backgroundColor: color.surfaceAlt,
-    ...getElevationStyle("iconButton"),
-  },
-  segmentInactive: {
-    backgroundColor: "transparent",
-  },
-  chipPressed: {
-    backgroundColor: color.surfaceAlt2,
-  },
-  chipDisabled: {
-    backgroundColor: color.surfaceAlt2,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    scrollContent: {
+      flexGrow: 1,
+      paddingHorizontal: space.xs,
+    },
+    strip: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.sm,
+      minHeight: 48,
+    },
+    segmentedTrack: {
+      backgroundColor: color.tintNeutral,
+      borderRadius: radius.full,
+      padding: space.xs,
+      gap: space.xs,
+      minHeight: 48,
+    },
+    fullWidth: {
+      width: "100%",
+    },
+    wrap: {
+      flexWrap: "wrap",
+    },
+    chip: {
+      minHeight: 40,
+      minWidth: 48,
+      paddingHorizontal: space.md,
+      paddingVertical: space.xs,
+      borderRadius: radius.full,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: space.xs,
+    },
+    chipFlex: {
+      flex: 1,
+    },
+    chipActive: {
+      backgroundColor: color.tintPrimary,
+    },
+    chipInactive: {
+      backgroundColor: color.tintNeutral,
+    },
+    segmentActive: {
+      backgroundColor: color.surfaceAlt,
+      ...getElevationStyle("iconButton"),
+    },
+    segmentInactive: {
+      backgroundColor: "transparent",
+    },
+    chipPressed: {
+      backgroundColor: color.surfaceAlt2,
+    },
+    chipDisabled: {
+      backgroundColor: color.surfaceAlt2,
+    },
+  });

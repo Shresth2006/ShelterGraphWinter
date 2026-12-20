@@ -41,6 +41,7 @@ export const environment = {
       ? rawStyleUrl
       : "https://tiles.openfreemap.org/styles/liberty",
   defaultRegion: parseRegion(process.env.EXPO_PUBLIC_DEFAULT_REGION),
+  enableJudgeAccess: process.env.EXPO_PUBLIC_ENABLE_JUDGE_ACCESS === "true",
   cognitoUrl: process.env.EXPO_PUBLIC_COGNITO_AUTH_URL,
   cognitoClientId: process.env.EXPO_PUBLIC_COGNITO_CLIENT_ID,
   callback: "sheltergraph://auth/callback",

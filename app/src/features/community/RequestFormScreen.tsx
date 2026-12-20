@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -23,7 +25,7 @@ import { useCurrentRequestStore, useRequestDraftStore, type RequirementKey } fro
 import { useApiMutation } from "@/state/useApiMutation";
 import { useOnlineFocusWiring } from "@/state/useOnlineFocus";
 import { TEST_IDS } from "@/testing/ids";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { LocationStepPanel } from "./LocationConfirmScreen";
 
 type WizardStep = 1 | 2 | 3 | 4;
@@ -40,6 +42,8 @@ const REQUIREMENT_TILES: {
 ];
 
 export function RequestFormScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
   const { isOnline } = useOnlineFocusWiring();
@@ -92,7 +96,9 @@ export function RequestFormScreen(): ReactElement {
             requirements: draft.requirements,
             coarseCoordinates: preparedLoc.coarseCoordinates,
             transportPreference: draft.selfTravel ? "SELF_TRAVEL" : "ASSISTED",
-            ...(preparedLoc.pickup ? { pickup: preparedLoc.pickup } : {}),
+            ...(preparedLoc.pickup
+              ? { pickup: { ...preparedLoc.pickup, shareContact: true } }
+              : {}),
           }
         : {
             source: "COMMUNITY",
@@ -346,95 +352,96 @@ export function RequestFormScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
-  content: {
-    padding: space.gutter,
-    gap: space.md,
-    paddingBottom: space.xxl,
-  },
-  dotsBar: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.md,
-    paddingVertical: space.xs,
-  },
-  dotItem: {
-    width: 32,
-    height: 32,
-    borderRadius: radius.full,
-    borderWidth: 1.5,
-    borderColor: color.inkFaint,
-    backgroundColor: color.surfaceAlt,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dotActive: {
-    backgroundColor: color.primaryStrong,
-    borderColor: color.primaryStrong,
-  },
-  dotDone: {
-    backgroundColor: color.tintPositive,
-    borderColor: color.positiveInk,
-  },
-  section: {
-    gap: space.md,
-  },
-  tileGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: space.md,
-  },
-  bigTile: {
-    flexBasis: "46%",
-    flexGrow: 1,
-    minHeight: 112,
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.lg,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.sm,
-  },
-  needTile: {
-    flexBasis: "46%",
-    flexGrow: 1,
-    minHeight: 88,
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.md,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.xs,
-  },
-  bigTileActive: {
-    backgroundColor: color.primaryStrong,
-  },
-  rowBtns: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  summaryCard: {
-    backgroundColor: color.tintAtmospheric,
-    borderRadius: radius.md,
-    padding: space.md,
-  },
-  successRoot: {
-    flex: 1,
-    backgroundColor: "transparent",
-    padding: space.gutter,
-    justifyContent: "center",
-    gap: space.xl,
-  },
-  successCard: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.xl,
-    padding: space.xl,
-    alignItems: "center",
-    gap: space.md,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: "transparent",
+    },
+    content: {
+      padding: space.gutter,
+      gap: space.md,
+      paddingBottom: space.xxl,
+    },
+    dotsBar: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: space.md,
+      paddingVertical: space.xs,
+    },
+    dotItem: {
+      width: 32,
+      height: 32,
+      borderRadius: radius.full,
+      borderWidth: 1.5,
+      borderColor: color.inkFaint,
+      backgroundColor: color.surfaceAlt,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    dotActive: {
+      backgroundColor: color.primaryStrong,
+      borderColor: color.primaryStrong,
+    },
+    dotDone: {
+      backgroundColor: color.tintPositive,
+      borderColor: color.positiveInk,
+    },
+    section: {
+      gap: space.md,
+    },
+    tileGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: space.md,
+    },
+    bigTile: {
+      flexBasis: "46%",
+      flexGrow: 1,
+      minHeight: 112,
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.lg,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: space.sm,
+    },
+    needTile: {
+      flexBasis: "46%",
+      flexGrow: 1,
+      minHeight: 88,
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.md,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: space.xs,
+    },
+    bigTileActive: {
+      backgroundColor: color.primaryStrong,
+    },
+    rowBtns: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+    },
+    summaryCard: {
+      backgroundColor: color.tintAtmospheric,
+      borderRadius: radius.md,
+      padding: space.md,
+    },
+    successRoot: {
+      flex: 1,
+      backgroundColor: "transparent",
+      padding: space.gutter,
+      justifyContent: "center",
+      gap: space.xl,
+    },
+    successCard: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.xl,
+      padding: space.xl,
+      alignItems: "center",
+      gap: space.md,
+    },
+  });

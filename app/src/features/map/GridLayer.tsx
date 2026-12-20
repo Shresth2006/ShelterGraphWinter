@@ -1,10 +1,12 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import type { MapRegion } from "@/config/environment";
 import { coarsen } from "@/lib/geo";
-import { color, space } from "@/theme/tokens";
+import { space } from "@/theme/tokens";
 import type {
   CoarseCellPolygonProps,
   DemandGridCell,
@@ -91,6 +93,8 @@ export function RadiusOverlay(_props: RadiusOverlayProps): null {
 }
 
 export function CoarseGridOverlayCaption(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   return (
     <View style={styles.captionStrip}>
@@ -102,14 +106,15 @@ export function CoarseGridOverlayCaption(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  captionStrip: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: color.surfaceAlt2,
-    borderRadius: 0,
-    paddingHorizontal: space.md,
-    paddingVertical: space.xs,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    captionStrip: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+      backgroundColor: color.surfaceAlt2,
+      borderRadius: 0,
+      paddingHorizontal: space.md,
+      paddingVertical: space.xs,
+    },
+  });

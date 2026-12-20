@@ -1,7 +1,9 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { color, radius, type ColorToken } from "@/theme/tokens";
+import { radius, type ColorToken } from "@/theme/tokens";
 import { Icon, type IconVariant, type WinterIconName } from "./Icon";
 import { Text, type TextTone } from "./Text";
 import {
@@ -26,7 +28,7 @@ export interface BadgeProps {
   style?: StyleProp<ViewStyle>;
 }
 
-const PILL_BG: Record<PillSemanticTone, string> = {
+const pillBackground = (color: ThemeColors): Record<PillSemanticTone, string> => ({
   atmospheric: color.tintAtmospheric,
   heavy: color.tintHeavy,
   positive: color.tintPositive,
@@ -38,7 +40,7 @@ const PILL_BG: Record<PillSemanticTone, string> = {
   danger: color.tintAlert,
   navy: color.primaryStrong,
   default: color.tintNeutral,
-};
+});
 
 const PILL_FG: Record<PillSemanticTone, { text: TextTone; icon: ColorToken }> = {
   atmospheric: { text: "atmospheric", icon: "atmosphericInk" },
@@ -66,6 +68,8 @@ export function Badge({
   testID,
   style,
 }: BadgeProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const effectiveTone: PillSemanticTone = inverted
     ? "navy"
     : muted && pillTone === "default"
@@ -79,7 +83,7 @@ export function Badge({
       accessibilityLabel={accessibilityLabel ?? label}
       style={[
         styles.badge,
-        { backgroundColor: PILL_BG[effectiveTone] },
+        { backgroundColor: pillBackground(color)[effectiveTone] },
         dashed ? styles.dashed : undefined,
         style,
       ]}
@@ -147,20 +151,21 @@ export function StatusBadge({
   );
 }
 
-const styles = StyleSheet.create({
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    alignSelf: "flex-start",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: radius.full,
-    minHeight: 26,
-  },
-  dashed: {
-    borderWidth: 1,
-    borderStyle: "dashed",
-    borderColor: color.border,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    badge: {
+      flexDirection: "row",
+      alignItems: "center",
+      alignSelf: "flex-start",
+      gap: 6,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: radius.full,
+      minHeight: 26,
+    },
+    dashed: {
+      borderWidth: 1,
+      borderStyle: "dashed",
+      borderColor: color.border,
+    },
+  });

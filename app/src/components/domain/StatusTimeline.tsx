@@ -1,10 +1,12 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { Icon, type WinterIconName } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { REQUEST_STEPS, type RequestLifecycleStatus } from "@/lib/stateMachines";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 
 const STEP_COPY: Record<
   Exclude<RequestLifecycleStatus, "CANCELLED">,
@@ -29,6 +31,8 @@ export function StatusTimeline({
   selfTravel = false,
   testID,
 }: StatusTimelineProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const isCancelled = currentStatus === "CANCELLED";
   const currentIdx = isCancelled ? -1 : REQUEST_STEPS.indexOf(currentStatus);
@@ -101,66 +105,67 @@ export function StatusTimeline({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.lg,
-    gap: space.md,
-  },
-  dotsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  stepSlot: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-  },
-  connector: {
-    position: "absolute",
-    left: "-50%",
-    right: "50%",
-    height: 0,
-    borderTopWidth: 2,
-    borderColor: color.inkFaint,
-    borderStyle: "dashed",
-    zIndex: 0,
-  },
-  connectorDone: {
-    borderColor: color.primary,
-  },
-  dot: {
-    width: 30,
-    height: 30,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    zIndex: 1,
-  },
-  dotCurrent: {
-    backgroundColor: color.primary,
-    width: 36,
-    height: 36,
-  },
-  dotCompleted: {
-    backgroundColor: color.tintPositive,
-  },
-  dotSkipped: {
-    backgroundColor: color.tintNeutral,
-  },
-  dotUpcoming: {
-    backgroundColor: color.surfaceAlt,
-    borderWidth: 1.5,
-    borderColor: color.inkFaint,
-  },
-  currentLabelRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.lg,
+      gap: space.md,
+    },
+    dotsRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    stepSlot: {
+      flex: 1,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      position: "relative",
+    },
+    connector: {
+      position: "absolute",
+      left: "-50%",
+      right: "50%",
+      height: 0,
+      borderTopWidth: 2,
+      borderColor: color.inkFaint,
+      borderStyle: "dashed",
+      zIndex: 0,
+    },
+    connectorDone: {
+      borderColor: color.primary,
+    },
+    dot: {
+      width: 30,
+      height: 30,
+      borderRadius: radius.full,
+      alignItems: "center",
+      justifyContent: "center",
+      zIndex: 1,
+    },
+    dotCurrent: {
+      backgroundColor: color.primary,
+      width: 36,
+      height: 36,
+    },
+    dotCompleted: {
+      backgroundColor: color.tintPositive,
+    },
+    dotSkipped: {
+      backgroundColor: color.tintNeutral,
+    },
+    dotUpcoming: {
+      backgroundColor: color.surfaceAlt,
+      borderWidth: 1.5,
+      borderColor: color.inkFaint,
+    },
+    currentLabelRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: space.sm,
+    },
+  });

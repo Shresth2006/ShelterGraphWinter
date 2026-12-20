@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useEffect, useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, ScrollView, StyleSheet, View } from "react-native";
@@ -24,9 +26,11 @@ import { estimateTravelMinutes, haversineKm, type LatLng } from "@/lib/geo";
 import { getForegroundFix } from "@/location/foreground";
 import { queryKeys } from "@/state/queryClient";
 import { useDevScenarioStore, useRequestDraftStore } from "@/state/stores";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 
 export function ShelterDetailScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t, i18n: activeI18n } = useTranslation();
   const lang: FormatLang = activeI18n.language === "hi" ? "hi" : "en";
   const router = useRouter();
@@ -200,64 +204,65 @@ export function ShelterDetailScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
-  content: {
-    padding: space.gutter,
-    gap: space.md,
-    paddingBottom: space.xxl,
-  },
-  pad: {
-    flex: 1,
-    padding: space.gutter,
-    backgroundColor: color.surface,
-  },
-  skeleton: {
-    height: 220,
-    backgroundColor: color.tintNeutral,
-    borderRadius: radius.lg,
-  },
-  heroCard: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.cardPadding,
-    gap: space.sm,
-  },
-  heroTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  titleText: {
-    flex: 1,
-  },
-  factsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  mapBox: {
-    height: 200,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
-  detailsCard: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.md,
-    gap: space.sm,
-  },
-  detailsHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  detailsBody: {
-    gap: space.sm,
-    paddingTop: space.xs,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: "transparent",
+    },
+    content: {
+      padding: space.gutter,
+      gap: space.md,
+      paddingBottom: space.xxl,
+    },
+    pad: {
+      flex: 1,
+      padding: space.gutter,
+      backgroundColor: color.surface,
+    },
+    skeleton: {
+      height: 220,
+      backgroundColor: color.tintNeutral,
+      borderRadius: radius.lg,
+    },
+    heroCard: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.cardPadding,
+      gap: space.sm,
+    },
+    heroTop: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: space.sm,
+    },
+    titleText: {
+      flex: 1,
+    },
+    factsRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    mapBox: {
+      height: 200,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+    },
+    detailsCard: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.md,
+      gap: space.sm,
+    },
+    detailsHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    detailsBody: {
+      gap: space.sm,
+      paddingTop: space.xs,
+    },
+  });

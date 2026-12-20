@@ -1,4 +1,25 @@
 export const en = {
+  "label.capacityShelters": "Across {{count}} shelters",
+  "title.demoAccess": "Demo access",
+  "msg.demoAccessInfo": "Use the isolated demonstration workspace credentials.",
+  "btn.copyDemoEmail": "Copy email",
+  "btn.copyDemoPassword": "Copy password",
+  "msg.demoCopied": "Copied",
+
+  "label.requesterContact": "Requester contact",
+  "title.appearance": "Appearance",
+  "label.appearanceLight": "Light",
+  "label.appearanceDark": "Dark",
+  "label.appearanceSystem": "System",
+
+  "title.completeProfile": "Complete your profile",
+  "legal.profilePrivacy": "Your name and phone are stored securely with your account.",
+  "label.fullName": "Full name",
+  "label.internationalPhone": "International phone",
+  "btn.profileContinue": "Continue",
+  "msg.invalidProfile": "Enter your name and a valid international phone number.",
+  "msg.profileSaveFailed": "Unable to save your profile. Please retry.",
+
   // App & Navigation
   "title.app": "WinterLink",
   "title.shelters": "Nearby shelters",
@@ -44,7 +65,7 @@ export const en = {
   "btn.devPanel": "Dev panel",
   "btn.getHelp": "Get help",
   "btn.getHelpHere": "Get help here",
-  "btn.report": "Report",
+  "btn.report": "Report someone",
   "btn.filter": "Filter",
   "btn.seeAll": "See all",
   "btn.showLess": "Show fewer",
@@ -263,7 +284,7 @@ export const en = {
   "label.snapshotVersion": "Snapshot v{{version}}",
 
   // Status Labels (<= 3 words)
-  "label.statusWaiting": "Waiting to check",
+  "label.statusWaiting": "Awaiting verification",
   "label.statusVerified": "Verified",
   "label.statusReserved": "Reserved",
   "label.statusPickedUp": "Picked up",
@@ -325,7 +346,7 @@ export const en = {
   "msg.routeUnavailable": "Enable location for distance.",
   "msg.estimateWarning": "Straight-line estimate only.",
   "msg.bedsNotHeld": "Beds aren't held until confirmed.",
-  "msg.consentSelf": "Only rescue staff will see your exact location.",
+  "msg.consentSelf": "Assigned responders can see your exact location, name and phone.",
   "msg.consentReport": "Only an approximate area is shared.",
   "msg.gpsUnavailable": "GPS unavailable · choose a pin on the map.",
   "msg.gpsDenied": "GPS blocked · allow access or choose on map.",

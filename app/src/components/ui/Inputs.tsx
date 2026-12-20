@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -9,7 +11,7 @@ import {
   type TextInputProps,
   type ViewStyle,
 } from "react-native";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { getTypographyStyle } from "@/theme/typography";
 import { ChipStrip } from "./ChipStrip";
 import { Icon } from "./Icon";
@@ -33,6 +35,8 @@ export function TextField({
   onBlur,
   ...rest
 }: TextFieldProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const [focused, setFocused] = useState(false);
 
   return (
@@ -85,6 +89,8 @@ export function Stepper({
   minusTestID,
   plusTestID,
 }: StepperProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const canDec = value > min;
   const canInc = value < max;
@@ -166,6 +172,8 @@ export function Checkbox({
   testID,
   style,
 }: CheckboxProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   return (
     <Pressable
       testID={testID}
@@ -215,6 +223,8 @@ export function ToggleStrip({
   disabled = false,
   testID,
 }: ToggleStripProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const resolvedOn = onLabel ?? t("label.on");
   const resolvedOff = offLabel ?? t("label.off");
@@ -236,92 +246,93 @@ export function ToggleStrip({
   );
 }
 
-const styles = StyleSheet.create({
-  fieldWrap: {
-    gap: space.sm,
-  },
-  input: {
-    minHeight: 52,
-    backgroundColor: color.inputFill,
-    color: color.onSurface,
-    borderWidth: 1,
-    borderColor: color.inputFill,
-    borderRadius: radius.md,
-    paddingHorizontal: space.lg,
-  },
-  inputFocused: {
-    borderColor: color.atmospheric,
-    borderWidth: 2,
-  },
-  inputError: {
-    borderColor: color.alert,
-    borderWidth: 2,
-  },
-  stepperStrip: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderRadius: radius.full,
-    backgroundColor: color.surfaceAlt,
-    padding: space.xs,
-    minHeight: 56,
-  },
-  stepperBtn: {
-    width: 48,
-    height: 48,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  stepperActive: {
-    backgroundColor: color.tintPrimary,
-  },
-  stepperPressed: {
-    backgroundColor: color.accentSoft,
-    transform: [{ scale: 0.96 }],
-  },
-  stepperDisabled: {
-    backgroundColor: color.tintNeutral,
-  },
-  stepperValueCell: {
-    flex: 1,
-    minHeight: 48,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: space.lg,
-  },
-  stepperValueText: {
-    textAlign: "center",
-  },
-  checkboxRow: {
-    minHeight: 48,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-    paddingVertical: space.sm,
-    paddingHorizontal: space.md,
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-  },
-  checkboxRowPressed: {
-    backgroundColor: color.tintPrimary,
-  },
-  checkboxBox: {
-    width: 24,
-    height: 24,
-    borderRadius: radius.sm,
-    borderWidth: 1.5,
-    borderColor: color.inkFaint,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  checkboxBoxUnchecked: {
-    backgroundColor: color.surfaceAlt,
-  },
-  checkboxBoxChecked: {
-    backgroundColor: color.primaryStrong,
-    borderColor: color.primaryStrong,
-  },
-  checkboxLabel: {
-    flex: 1,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    fieldWrap: {
+      gap: space.sm,
+    },
+    input: {
+      minHeight: 52,
+      backgroundColor: color.inputFill,
+      color: color.onSurface,
+      borderWidth: 1,
+      borderColor: color.inputFill,
+      borderRadius: radius.md,
+      paddingHorizontal: space.lg,
+    },
+    inputFocused: {
+      borderColor: color.atmospheric,
+      borderWidth: 2,
+    },
+    inputError: {
+      borderColor: color.alert,
+      borderWidth: 2,
+    },
+    stepperStrip: {
+      flexDirection: "row",
+      alignItems: "center",
+      borderRadius: radius.full,
+      backgroundColor: color.surfaceAlt,
+      padding: space.xs,
+      minHeight: 56,
+    },
+    stepperBtn: {
+      width: 48,
+      height: 48,
+      borderRadius: radius.full,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    stepperActive: {
+      backgroundColor: color.tintPrimary,
+    },
+    stepperPressed: {
+      backgroundColor: color.accentSoft,
+      transform: [{ scale: 0.96 }],
+    },
+    stepperDisabled: {
+      backgroundColor: color.tintNeutral,
+    },
+    stepperValueCell: {
+      flex: 1,
+      minHeight: 48,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: space.lg,
+    },
+    stepperValueText: {
+      textAlign: "center",
+    },
+    checkboxRow: {
+      minHeight: 48,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.md,
+      paddingVertical: space.sm,
+      paddingHorizontal: space.md,
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+    },
+    checkboxRowPressed: {
+      backgroundColor: color.tintPrimary,
+    },
+    checkboxBox: {
+      width: 24,
+      height: 24,
+      borderRadius: radius.sm,
+      borderWidth: 1.5,
+      borderColor: color.inkFaint,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    checkboxBoxUnchecked: {
+      backgroundColor: color.surfaceAlt,
+    },
+    checkboxBoxChecked: {
+      backgroundColor: color.primaryStrong,
+      borderColor: color.primaryStrong,
+    },
+    checkboxLabel: {
+      flex: 1,
+    },
+  });

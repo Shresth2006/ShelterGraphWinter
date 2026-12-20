@@ -17,6 +17,7 @@ export const FONT_FAMILY_MAP: Record<string, Record<number, string>> = {
     500: "Fraunces_500Medium",
   },
   Inter: {
+    400: "Inter_400Regular",
     500: "Inter_500Medium",
     600: "Inter_600SemiBold",
   },

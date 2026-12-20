@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -102,6 +104,8 @@ function NativeMarkerPin({
   selected: boolean;
   onPress?: () => void;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const iconToken = selected
     ? SELECTED_ICON_TOKEN
     : marker.closed
@@ -151,6 +155,8 @@ export function WinterMap({
   testID,
   style,
 }: WinterMapProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const motionCfg = useMotion();
   const cameraRef = useRef<CameraRef | null>(null);
@@ -177,7 +183,7 @@ export function WinterMap({
     mapReadyRef.current = false;
     onStatusRef.current?.("loading");
 
-    void loadWinterStyle().then((st) => {
+    void loadWinterStyle(undefined, color).then((st) => {
       if (active) setResolvedStyle(st as unknown as string | StyleSpecification);
     });
 
@@ -192,7 +198,7 @@ export function WinterMap({
       active = false;
       clearTimeout(timer);
     };
-  }, []);
+  }, [color]);
 
   const clustered = useMemo(
     () => clusterMarkers(markers, regionZoom, undefined, 24),
@@ -438,85 +444,86 @@ export function WinterMap({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    minHeight: 240,
-    backgroundColor: color.surfaceAlt2,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
-  fallbackContainer: {
-    flex: 1,
-    minHeight: 220,
-    backgroundColor: color.surfaceAlt2,
-    borderRadius: radius.lg,
-    padding: space.md,
-    gap: space.sm,
-    justifyContent: "center",
-  },
-  map: {
-    flex: 1,
-  },
-  controlsColumn: {
-    position: "absolute",
-    top: space.sm,
-    right: space.sm,
-    gap: space.xs,
-  },
-  markerBox: {
-    width: 40,
-    height: 40,
-    borderRadius: radius.full,
-    backgroundColor: color.surfaceAlt,
-    borderWidth: 1.5,
-    borderColor: color.border,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  markerBoxSelected: {
-    width: 52,
-    height: 52,
-    backgroundColor: color.primary,
-    borderWidth: 2.5,
-    borderColor: color.surfaceAlt,
-  },
-  markerBoxClosed: {
-    borderStyle: "dashed",
-    borderColor: color.inkFaint,
-  },
-  clusterBox: {
-    minWidth: 44,
-    height: 44,
-    paddingHorizontal: space.sm,
-    borderRadius: radius.full,
-    backgroundColor: color.surfaceAlt,
-    borderWidth: 2,
-    borderColor: color.accentSoft,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dragPinBox: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    backgroundColor: color.primary,
-    borderWidth: 2.5,
-    borderColor: color.surfaceAlt,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  userDot: {
-    width: 16,
-    height: 16,
-    borderRadius: radius.full,
-    backgroundColor: color.atmospheric,
-    borderWidth: 3,
-    borderColor: color.surfaceAlt,
-  },
-  attributionBar: {
-    backgroundColor: color.surfaceAlt,
-    paddingHorizontal: space.sm,
-    paddingVertical: space.xs,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      minHeight: 240,
+      backgroundColor: color.surfaceAlt2,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+    },
+    fallbackContainer: {
+      flex: 1,
+      minHeight: 220,
+      backgroundColor: color.surfaceAlt2,
+      borderRadius: radius.lg,
+      padding: space.md,
+      gap: space.sm,
+      justifyContent: "center",
+    },
+    map: {
+      flex: 1,
+    },
+    controlsColumn: {
+      position: "absolute",
+      top: space.sm,
+      right: space.sm,
+      gap: space.xs,
+    },
+    markerBox: {
+      width: 40,
+      height: 40,
+      borderRadius: radius.full,
+      backgroundColor: color.surfaceAlt,
+      borderWidth: 1.5,
+      borderColor: color.border,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    markerBoxSelected: {
+      width: 52,
+      height: 52,
+      backgroundColor: color.primary,
+      borderWidth: 2.5,
+      borderColor: color.surfaceAlt,
+    },
+    markerBoxClosed: {
+      borderStyle: "dashed",
+      borderColor: color.inkFaint,
+    },
+    clusterBox: {
+      minWidth: 44,
+      height: 44,
+      paddingHorizontal: space.sm,
+      borderRadius: radius.full,
+      backgroundColor: color.surfaceAlt,
+      borderWidth: 2,
+      borderColor: color.accentSoft,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    dragPinBox: {
+      width: 44,
+      height: 44,
+      borderRadius: radius.full,
+      backgroundColor: color.primary,
+      borderWidth: 2.5,
+      borderColor: color.surfaceAlt,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    userDot: {
+      width: 16,
+      height: 16,
+      borderRadius: radius.full,
+      backgroundColor: color.atmospheric,
+      borderWidth: 3,
+      borderColor: color.surfaceAlt,
+    },
+    attributionBar: {
+      backgroundColor: color.surfaceAlt,
+      paddingHorizontal: space.sm,
+      paddingVertical: space.xs,
+    },
+  });

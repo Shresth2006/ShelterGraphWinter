@@ -5,16 +5,31 @@ import { useRouter } from "expo-router";
 import { ListRow } from "@/components/ui/ListRow";
 import { TopAppBar } from "@/components/ui/NavigationChrome";
 import { PaperBackground } from "@/components/ui/PaperBackground";
+import { useAppearance, type Appearance } from "@/theme/appearance";
+import { ChipStrip } from "@/components/ui/ChipStrip";
+import { Text } from "@/components/ui/Text";
 import { space } from "@/theme/tokens";
 
 export default function SettingsHomeScreen(): ReactElement {
   const { t } = useTranslation();
   const router = useRouter();
+  const preference = useAppearance((s) => s.preference);
+  const setPreference = useAppearance((s) => s.setPreference);
 
   return (
     <PaperBackground>
       <TopAppBar title={t("title.settings")} onBack={() => router.back()} />
       <ScrollView contentContainerStyle={styles.content}>
+        <Text variant="label">{t("title.appearance")}</Text>
+        <ChipStrip<Appearance>
+          value={preference}
+          onChange={setPreference}
+          options={[
+            { value: "light", label: t("label.appearanceLight") },
+            { value: "dark", label: t("label.appearanceDark") },
+            { value: "system", label: t("label.appearanceSystem") },
+          ]}
+        />
         <ListRow
           leadingIcon="translate"
           title={t("label.language")}

@@ -46,10 +46,10 @@ export interface StatusMeta {
 
 export const STATUS_META: Record<AllStatusKey, StatusMeta> = {
   PENDING_VERIFICATION: {
-    label: "Waiting to check",
+    label: "Awaiting verification",
     labelKey: "label.statusWaiting",
     icon: "hourglass",
-    a11yText: "Waiting to check",
+    a11yText: "Awaiting verification",
     pillTone: "atmospheric",
   },
   VERIFIED: {

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AccessibilityInfo } from "react-native";
+import { useAppStore } from "@/state/appStore";
 import { motion } from "./tokens";
 
 export interface MotionSettings {
@@ -13,7 +14,9 @@ export interface MotionSettings {
  * Uses 150 ms / 220 ms durations, or 0 ms when Accessibility Reduce Motion is enabled.
  */
 export function useMotion(): MotionSettings {
-  const [reduceMotion, setReduceMotion] = useState(false);
+  const [systemReduceMotion, setReduceMotion] = useState(false);
+  const preference = useAppStore((state) => state.prefs.reduceMotion);
+  const reduceMotion = systemReduceMotion || preference;
 
   useEffect(() => {
     let active = true;

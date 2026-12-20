@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ScrollView, StyleSheet, View } from "react-native";
@@ -27,7 +29,7 @@ import { formatDurationSeconds } from "@/lib/format";
 import { queryKeys } from "@/state/queryClient";
 import { useOnlineFocusWiring } from "@/state/useOnlineFocus";
 import { TEST_IDS } from "@/testing/ids";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { CoordinatorHeaderStrip, NeedsReviewStrip } from "./CoordinatorHeaderStrip";
 import { useApprovePlanMutation, useCreatePlanMutation } from "./mutations";
 import { translateUnassignedReason } from "./reasonCopy";
@@ -49,6 +51,8 @@ export function diffSnapshots(prev?: CoordinatorState, next?: CoordinatorState):
 }
 
 export function PlanScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
   const { workspaceId } = useEffectiveSession();
@@ -475,73 +479,74 @@ export function PlanScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    padding: space.gutter,
-    gap: space.md,
-    paddingBottom: space.xl,
-  },
-  labEntryCard: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.md,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  labEntryText: {
-    flex: 1,
-    gap: space.xs,
-  },
-  staleButtons: {
-    gap: space.sm,
-  },
-  planSection: {
-    gap: space.md,
-  },
-  planMetaRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  proposedCard: {
-    backgroundColor: color.surfaceAlt,
-    borderWidth: 1.5,
-    borderColor: color.inkFaint,
-    borderStyle: "dashed",
-    borderRadius: radius.lg,
-    padding: space.sm,
-    gap: space.xs,
-  },
-  proposedTop: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.xs,
-  },
-  proposedCheck: {
-    flex: 1,
-  },
-  proposedMeta: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: space.sm,
-  },
-  explainPanel: {
-    paddingTop: space.xs,
-    gap: space.xs,
-  },
-  unassignedRow: {
-    backgroundColor: color.tintNeutral,
-    borderRadius: radius.md,
-    padding: space.md,
-    gap: space.xs,
-  },
-  confirmItem: {
-    padding: space.sm,
-    borderRadius: radius.md,
-    backgroundColor: color.surfaceAlt,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    content: {
+      padding: space.gutter,
+      gap: space.md,
+      paddingBottom: space.xl,
+    },
+    labEntryCard: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.md,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: space.sm,
+    },
+    labEntryText: {
+      flex: 1,
+      gap: space.xs,
+    },
+    staleButtons: {
+      gap: space.sm,
+    },
+    planSection: {
+      gap: space.md,
+    },
+    planMetaRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    proposedCard: {
+      backgroundColor: color.surfaceAlt,
+      borderWidth: 1.5,
+      borderColor: color.inkFaint,
+      borderStyle: "dashed",
+      borderRadius: radius.lg,
+      padding: space.sm,
+      gap: space.xs,
+    },
+    proposedTop: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: space.xs,
+    },
+    proposedCheck: {
+      flex: 1,
+    },
+    proposedMeta: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: space.sm,
+    },
+    explainPanel: {
+      paddingTop: space.xs,
+      gap: space.xs,
+    },
+    unassignedRow: {
+      backgroundColor: color.tintNeutral,
+      borderRadius: radius.md,
+      padding: space.md,
+      gap: space.xs,
+    },
+    confirmItem: {
+      padding: space.sm,
+      borderRadius: radius.md,
+      backgroundColor: color.surfaceAlt,
+    },
+  });

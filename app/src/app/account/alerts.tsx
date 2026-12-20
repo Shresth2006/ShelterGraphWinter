@@ -1,5 +1,6 @@
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useMemo as useThemeMemo } from "react";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { PaperBackground } from "@/components/ui/PaperBackground";
@@ -7,9 +8,11 @@ import { TopAppBar } from "@/components/ui/NavigationChrome";
 import { ButtonPrimary, ButtonSecondary } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useAppStore } from "@/state/appStore";
-import { color, radius, space } from "@/theme/tokens";
+import { radius, space } from "@/theme/tokens";
 
 export default function AlertAreasScreen() {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
   const alertAreas = useAppStore((s) => s.alertAreas);
@@ -58,36 +61,37 @@ export default function AlertAreasScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    padding: space.md,
-    gap: space.md,
-    paddingBottom: space.xxl,
-  },
-  card: {
-    gap: space.sm,
-    padding: space.md,
-    backgroundColor: color.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: color.surfaceAlt2,
-  },
-  list: {
-    gap: space.sm,
-  },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-    padding: space.md,
-    backgroundColor: color.surface,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: color.surfaceAlt2,
-  },
-  rowText: {
-    flex: 1,
-    gap: space.xs,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    content: {
+      padding: space.md,
+      gap: space.md,
+      paddingBottom: space.xxl,
+    },
+    card: {
+      gap: space.sm,
+      padding: space.md,
+      backgroundColor: color.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: color.surfaceAlt2,
+    },
+    list: {
+      gap: space.sm,
+    },
+    row: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: space.sm,
+      padding: space.md,
+      backgroundColor: color.surface,
+      borderRadius: radius.lg,
+      borderWidth: 1,
+      borderColor: color.surfaceAlt2,
+    },
+    rowText: {
+      flex: 1,
+      gap: space.xs,
+    },
+  });

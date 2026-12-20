@@ -7,7 +7,7 @@ import {
   type TextStyle,
 } from "react-native";
 import { useLanguageStore } from "@/state/languageStore";
-import { color } from "@/theme/tokens";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import {
   getTypographyStyle,
   normalizeTypographyVariant,
@@ -36,7 +36,7 @@ export interface TextProps extends Omit<RNTextProps, "style"> {
   children?: ReactNode;
 }
 
-const TONE_COLORS: Record<TextTone, string> = {
+const toneColors = (color: ThemeColors): Record<TextTone, string> => ({
   default: color.onSurface,
   muted: color.onSurfaceVariant,
   captionMuted: color.onSurfaceMuted,
@@ -48,7 +48,7 @@ const TONE_COLORS: Record<TextTone, string> = {
   warm: color.warmInk,
   heavy: color.heavyInk,
   atmospheric: color.atmosphericInk,
-};
+});
 
 function getMaxFontSizeMultiplier(variant: ExtendedTypographyVariant): number {
   const normalized = normalizeTypographyVariant(variant);
@@ -67,6 +67,7 @@ export function Text({
   maxFontSizeMultiplier,
   ...rest
 }: TextProps): ReactElement {
+  const color = useThemeColors();
   const lang = useLanguageStore((s) => s.lang);
   const baseStyle = getTypographyStyle(variant, true, lang, { italic });
 
@@ -82,7 +83,7 @@ export function Text({
       }
       style={[
         baseStyle,
-        { color: TONE_COLORS[tone] },
+        { color: toneColors(color)[tone] },
         align ? { textAlign: align } : undefined,
         style,
       ]}

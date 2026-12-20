@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useCallback, useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, View } from "react-native";
@@ -39,12 +41,14 @@ import {
 } from "@/state/stores";
 import { useOnlineFocusWiring } from "@/state/useOnlineFocus";
 import { TEST_IDS } from "@/testing/ids";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { filterAndSortShelters, type FilterKey, type SortKey } from "./shelterFilters";
 
 type ViewMode = "LIST" | "MAP";
 
 export function SheltersHomeScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t, i18n: activeI18n } = useTranslation();
   const lang: FormatLang = activeI18n.language === "hi" ? "hi" : "en";
   const router = useRouter();
@@ -107,10 +111,10 @@ export function SheltersHomeScreen(): ReactElement {
 
   const totalOpenBeds = useMemo(
     () =>
-      enriched
-        .filter((e) => e.shelter.status === "OPEN")
-        .reduce((sum, e) => sum + e.shelter.availableBeds, 0),
-    [enriched],
+      (sheltersQuery.data ?? [])
+        .filter((shelter) => shelter.status === "OPEN")
+        .reduce((sum, shelter) => sum + shelter.availableBeds, 0),
+    [sheltersQuery.data],
   );
 
   const latestUpdatedAt = enriched[0]?.shelter.updatedAt;
@@ -194,6 +198,9 @@ export function SheltersHomeScreen(): ReactElement {
                   value={totalOpenBeds}
                   kicker={t("label.bedsFreeNearby")}
                   showHairlines={false}
+                  shelterLandscape
+                  caption={t("label.capacityShelters", { count: sheltersQuery.data?.length ?? 0 })}
+                  style={styles.capacityBanner}
                   accessibilityLabel={`${totalOpenBeds} ${t("label.bedsFreeNearby")}`}
                 />
 
@@ -228,6 +235,11 @@ export function SheltersHomeScreen(): ReactElement {
                         {t("label.activeRequest")}
                       </Text>
                       <StatusBadge status={currentReqQuery.data.status} />
+                      {currentReqQuery.data.status === "PENDING_VERIFICATION" ? (
+                        <Text variant="caption" tone="muted">
+                          {t("msg.statusWaiting")}
+                        </Text>
+                      ) : null}
                     </View>
                     <ButtonSecondary
                       label={t("btn.view")}
@@ -454,106 +466,110 @@ export function SheltersHomeScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  headerStack: {
-    gap: space.md,
-    paddingBottom: space.sm,
-  },
-  actionRow: {
-    flexDirection: "row",
-    paddingHorizontal: space.gutter,
-    gap: space.md,
-  },
-  actionBtnWrap: {
-    flex: 1,
-  },
-  currentRequestCard: {
-    marginHorizontal: space.gutter,
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.cardPadding,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  currentReqLeft: {
-    gap: space.xs,
-  },
-  bannerWrap: {
-    paddingHorizontal: space.gutter,
-  },
-  sectionHeader: {
-    paddingHorizontal: space.gutter,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    flexWrap: "wrap",
-    gap: space.sm,
-  },
-  sectionTitle: {
-    flexShrink: 1,
-  },
-  headerControls: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.xs,
-  },
-  viewIcons: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.xs,
-  },
-  mapBlock: {
-    height: 320,
-    marginHorizontal: space.gutter,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
-  listCardWrap: {
-    paddingHorizontal: space.gutter,
-    paddingBottom: space.md,
-  },
-  seeAllWrap: {
-    alignItems: "center",
-    paddingBottom: space.xl,
-  },
-  emptyWrap: {
-    padding: space.gutter,
-  },
-  errorWrap: {
-    padding: space.gutter,
-  },
-  skeletonWrap: {
-    padding: space.gutter,
-    gap: space.md,
-  },
-  skeletonHero: {
-    height: 120,
-    backgroundColor: color.tintNeutral,
-    borderRadius: radius.lg,
-  },
-  skeletonCard: {
-    height: 88,
-    backgroundColor: color.tintNeutral,
-    borderRadius: radius.lg,
-  },
-  sheetBody: {
-    gap: space.md,
-  },
-  sheetRefreshRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingTop: space.xs,
-  },
-  sheetFactsRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: space.sm,
-  },
-  sheetActions: {
-    gap: space.sm,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    capacityBanner: { marginHorizontal: space.gutter },
+    headerStack: {
+      gap: space.md,
+      paddingBottom: space.sm,
+    },
+    actionRow: {
+      flexDirection: "row",
+      paddingHorizontal: space.gutter,
+      gap: space.md,
+    },
+    actionBtnWrap: {
+      flex: 1,
+    },
+    currentRequestCard: {
+      marginHorizontal: space.gutter,
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.cardPadding,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: space.sm,
+    },
+    currentReqLeft: {
+      flex: 1,
+      gap: space.xs,
+    },
+    bannerWrap: {
+      paddingHorizontal: space.gutter,
+    },
+    sectionHeader: {
+      paddingHorizontal: space.gutter,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      flexWrap: "wrap",
+      gap: space.sm,
+    },
+    sectionTitle: {
+      width: "100%",
+      flexShrink: 1,
+    },
+    headerControls: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.xs,
+    },
+    viewIcons: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.xs,
+    },
+    mapBlock: {
+      height: 320,
+      marginHorizontal: space.gutter,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+    },
+    listCardWrap: {
+      paddingHorizontal: space.gutter,
+      paddingBottom: space.md,
+    },
+    seeAllWrap: {
+      alignItems: "center",
+      paddingBottom: space.xl,
+    },
+    emptyWrap: {
+      padding: space.gutter,
+    },
+    errorWrap: {
+      padding: space.gutter,
+    },
+    skeletonWrap: {
+      padding: space.gutter,
+      gap: space.md,
+    },
+    skeletonHero: {
+      height: 120,
+      backgroundColor: color.tintNeutral,
+      borderRadius: radius.lg,
+    },
+    skeletonCard: {
+      height: 88,
+      backgroundColor: color.tintNeutral,
+      borderRadius: radius.lg,
+    },
+    sheetBody: {
+      gap: space.md,
+    },
+    sheetRefreshRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingTop: space.xs,
+    },
+    sheetFactsRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      flexWrap: "wrap",
+      gap: space.sm,
+    },
+    sheetActions: {
+      gap: space.sm,
+    },
+  });

@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -18,10 +20,12 @@ import { DEMO_ROUTE_POLYLINES } from "@/mocks/fixtures/data";
 import { queryKeys } from "@/state/queryClient";
 import { useMapSelectionStore, type OperationalLayer } from "@/state/stores";
 import { TEST_IDS } from "@/testing/ids";
-import { color, space } from "@/theme/tokens";
+import { space } from "@/theme/tokens";
 import { CoordinatorHeaderStrip } from "./CoordinatorHeaderStrip";
 
 export function OperationalMapScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
   const { workspaceId, isMockMode } = useEffectiveSession();
@@ -224,23 +228,24 @@ export function OperationalMapScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: color.surface,
-  },
-  layerControls: {
-    gap: 1,
-  },
-  mapWrap: {
-    flex: 2,
-    minHeight: 240,
-  },
-  teamsList: {
-    flex: 1,
-    maxHeight: 190,
-  },
-  sheetBody: {
-    gap: space.md,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: color.surface,
+    },
+    layerControls: {
+      gap: 1,
+    },
+    mapWrap: {
+      flex: 2,
+      minHeight: 240,
+    },
+    teamsList: {
+      flex: 1,
+      maxHeight: 190,
+    },
+    sheetBody: {
+      gap: space.md,
+    },
+  });

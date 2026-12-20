@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -10,7 +12,7 @@ import { DashedDivider } from "@/components/ui/HairlineGrid";
 import { NoticeBanner } from "@/components/ui/NoticeBanner";
 import { Text } from "@/components/ui/Text";
 import { TEST_IDS } from "@/testing/ids";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { useCoordinatorAssignmentMutation } from "./mutations";
 
 export function CoordinatorHeaderStrip({
@@ -20,6 +22,8 @@ export function CoordinatorHeaderStrip({
   state?: CoordinatorState;
   unmatchedCount?: number;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
   const pendingCount =
@@ -71,6 +75,8 @@ export function NeedsReviewStrip({
   assignments: readonly CommittedAssignment[];
   onReoptimize?: () => void;
 }): ReactElement | null {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const [active, setActive] = useState<CommittedAssignment | null>(null);
   const [keptIds, setKeptIds] = useState<string[]>([]);
@@ -150,54 +156,55 @@ export function NeedsReviewStrip({
   );
 }
 
-const styles = StyleSheet.create({
-  stripGrid: {
-    flexDirection: "row",
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.md,
-    marginHorizontal: space.gutter,
-    marginBottom: space.xs,
-    padding: space.xs,
-    gap: space.xs,
-  },
-  stripCell: {
-    flex: 1,
-    minHeight: 36,
-    backgroundColor: color.tintAtmospheric,
-    borderRadius: radius.sm,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: space.xs,
-    paddingVertical: space.xs,
-  },
-  stripCellAlert: {
-    backgroundColor: color.primaryStrong,
-  },
-  reviewWrap: {
-    backgroundColor: color.surfaceAlt,
-    marginHorizontal: space.gutter,
-    marginBottom: space.xs,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
-  reviewRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: space.md,
-    paddingVertical: space.sm,
-    backgroundColor: color.surfaceAlt,
-    gap: space.sm,
-  },
-  reviewMeta: {
-    flex: 1,
-    gap: 2,
-  },
-  reviewActions: {
-    alignItems: "flex-end",
-    gap: space.xs,
-  },
-  sheetBody: {
-    gap: space.md,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    stripGrid: {
+      flexDirection: "row",
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.md,
+      marginHorizontal: space.gutter,
+      marginBottom: space.xs,
+      padding: space.xs,
+      gap: space.xs,
+    },
+    stripCell: {
+      flex: 1,
+      minHeight: 36,
+      backgroundColor: color.tintAtmospheric,
+      borderRadius: radius.sm,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: space.xs,
+      paddingVertical: space.xs,
+    },
+    stripCellAlert: {
+      backgroundColor: color.primaryStrong,
+    },
+    reviewWrap: {
+      backgroundColor: color.surfaceAlt,
+      marginHorizontal: space.gutter,
+      marginBottom: space.xs,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+    },
+    reviewRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: space.md,
+      paddingVertical: space.sm,
+      backgroundColor: color.surfaceAlt,
+      gap: space.sm,
+    },
+    reviewMeta: {
+      flex: 1,
+      gap: 2,
+    },
+    reviewActions: {
+      alignItems: "flex-end",
+      gap: space.xs,
+    },
+    sheetBody: {
+      gap: space.md,
+    },
+  });

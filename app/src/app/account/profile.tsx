@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
+import { useMembership } from "@/auth/MembershipProvider";
 import { useAuth } from "@/auth/AuthProvider";
 import { Badge } from "@/components/ui/Badges";
 import { ButtonPrimary, ButtonSecondary } from "@/components/ui/Button";
@@ -19,8 +20,9 @@ export default function ProfileScreen(): ReactElement {
   const { t } = useTranslation();
   const router = useRouter();
   const auth = useAuth();
+  const { membership } = useMembership();
   const profile = useAppStore((s) => s.profile);
-  const guestMode = useAppStore((s) => s.guestMode);
+  const guestMode = useAppStore((s) => s.guestMode) && !membership;
   const savedCount = useAppStore((s) => s.savedShelterIds.length);
   const reset = useAppStore((s) => s.reset);
   const activeRole = useDevScenarioStore((s) => s.activeRole);
@@ -28,7 +30,7 @@ export default function ProfileScreen(): ReactElement {
   const handleSignOut = () => {
     reset("session");
     void auth.logout().catch(() => undefined);
-    router.replace("/(auth)/welcome");
+    router.replace("/");
   };
 
   return (
@@ -48,9 +50,11 @@ export default function ProfileScreen(): ReactElement {
             <WatercolorWash size={72}>
               <Icon name="user" size={32} colorToken="surface" />
             </WatercolorWash>
-            <Text variant="displayMd">{profile.displayName || t("role.community")}</Text>
+            <Text variant="displayMd">
+              {membership?.profile?.fullName || profile.displayName || t("role.community")}
+            </Text>
             <View style={styles.badges}>
-              <Badge label={activeRole} pillTone="atmospheric" />
+              <Badge label={membership?.role ?? activeRole} pillTone="atmospheric" />
             </View>
             <Text variant="dataSm" tone="muted">
               {`${t("title.savedShelters")}: ${savedCount}`}

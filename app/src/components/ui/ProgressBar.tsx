@@ -1,7 +1,9 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { Defs, Line, Pattern, Rect } from "react-native-svg";
-import { color, radius, space } from "@/theme/tokens";
+import { radius, space } from "@/theme/tokens";
 import { Text } from "./Text";
 
 export interface ProgressBarProps {
@@ -25,6 +27,8 @@ export function ProgressBar({
   testID,
   style,
 }: ProgressBarProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const safeMax = max > 0 ? max : 1;
   const ratio = Math.max(0, Math.min(1, value / safeMax));
   const pct = `${Math.round(ratio * 100)}%` as const;
@@ -78,30 +82,31 @@ export function ProgressBar({
   );
 }
 
-const styles = StyleSheet.create({
-  wrap: {
-    gap: space.xs,
-  },
-  headerRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  track: {
-    height: 8,
-    width: "100%",
-    backgroundColor: color.tintNeutral,
-    borderRadius: radius.full,
-    overflow: "hidden",
-  },
-  fill: {
-    height: "100%",
-    borderRadius: radius.full,
-  },
-  fillNavy: {
-    backgroundColor: color.primaryStrong,
-  },
-  fillCapacity: {
-    backgroundColor: color.primary,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    wrap: {
+      gap: space.xs,
+    },
+    headerRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      alignItems: "center",
+    },
+    track: {
+      height: 8,
+      width: "100%",
+      backgroundColor: color.tintNeutral,
+      borderRadius: radius.full,
+      overflow: "hidden",
+    },
+    fill: {
+      height: "100%",
+      borderRadius: radius.full,
+    },
+    fillNavy: {
+      backgroundColor: color.primaryStrong,
+    },
+    fillCapacity: {
+      backgroundColor: color.primary,
+    },
+  });

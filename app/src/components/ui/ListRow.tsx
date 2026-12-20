@@ -1,8 +1,8 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement, ReactNode } from "react";
 import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { LinearGradient } from "expo-linear-gradient";
-import { environment } from "@/config/environment";
-import { color, getElevationStyle, gradient, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { guardPressHandler } from "./Button";
 import { Icon, type WinterIconName } from "./Icon";
 import { Text } from "./Text";
@@ -34,6 +34,8 @@ export function ListRow({
   testID,
   accessibilityLabel,
 }: ListRowProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const rowContent = (
     <View
       testID={onPress ? undefined : testID}
@@ -109,29 +111,19 @@ export function Card({
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const cardPadding = compact ? space.cardPaddingCompact : space.cardPadding;
-  if (soft && !environment.lowFx) {
-    const [topColor, bottomColor] = gradient.cardSoft as [string, string];
-    return (
-      <LinearGradient
-        testID={testID}
-        colors={[topColor, bottomColor]}
-        style={[
-          styles.card,
-          styles.cardSoft,
-          { padding: cardPadding },
-          dashed ? styles.dashed : undefined,
-          style,
-        ]}
-      >
-        {children}
-      </LinearGradient>
-    );
-  }
   return (
     <View
       testID={testID}
-      style={[styles.card, { padding: cardPadding }, dashed ? styles.dashed : undefined, style]}
+      style={[
+        styles.card,
+        soft ? styles.cardSoft : undefined,
+        { padding: cardPadding },
+        dashed ? styles.dashed : undefined,
+        style,
+      ]}
     >
       {children}
     </View>
@@ -153,6 +145,8 @@ export function StatCell({
   testID?: string;
   style?: StyleProp<ViewStyle>;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   return (
     <View
       testID={testID}
@@ -177,6 +171,8 @@ export function GroupHeader({
   right?: ReactNode;
   testID?: string;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   return (
     <View testID={testID} style={styles.groupHeader}>
       <Text variant="labelEyebrow" tone="muted">
@@ -187,90 +183,91 @@ export function GroupHeader({
   );
 }
 
-const styles = StyleSheet.create({
-  pressWrap: {
-    borderRadius: radius.lg,
-  },
-  row: {
-    minHeight: 56,
-    paddingHorizontal: space.lg,
-    paddingVertical: space.md,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-    borderRadius: radius.lg,
-    marginBottom: space.xs,
-    ...getElevationStyle("card"),
-  },
-  rowDefault: {
-    backgroundColor: color.surfaceAlt,
-  },
-  rowPressed: {
-    backgroundColor: color.surfaceAlt2,
-    transform: [{ scale: 0.99 }],
-  },
-  rowSelected: {
-    backgroundColor: color.primaryStrong,
-  },
-  dashed: {
-    borderWidth: 1,
-    borderColor: color.border,
-    borderStyle: "dashed",
-  },
-  threadCol: {
-    alignItems: "center",
-    alignSelf: "stretch",
-  },
-  threadLine: {
-    flex: 1,
-    width: 1,
-    backgroundColor: color.border,
-    marginTop: space.xs,
-  },
-  iconTile: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.full,
-    backgroundColor: color.tintPrimary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  iconTileSelected: {
-    backgroundColor: color.primary,
-  },
-  body: {
-    flex: 1,
-    gap: space.xs,
-  },
-  trailing: {
-    alignItems: "flex-end",
-    justifyContent: "center",
-  },
-  card: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.cardPadding,
-    gap: space.sm,
-    ...getElevationStyle("card"),
-  },
-  cardSoft: {
-    ...getElevationStyle("cardSoft"),
-  },
-  statCell: {
-    backgroundColor: color.surfaceAlt2,
-    borderRadius: radius.md,
-    padding: space.md,
-    gap: space.xs,
-  },
-  statCellInverted: {
-    backgroundColor: color.primaryStrong,
-  },
-  groupHeader: {
-    minHeight: 28,
-    paddingHorizontal: space.xs,
-    paddingVertical: space.xs,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    pressWrap: {
+      borderRadius: radius.lg,
+    },
+    row: {
+      minHeight: 56,
+      paddingHorizontal: space.lg,
+      paddingVertical: space.md,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.md,
+      borderRadius: radius.lg,
+      marginBottom: space.xs,
+      ...getElevationStyle("card"),
+    },
+    rowDefault: {
+      backgroundColor: color.surfaceAlt,
+    },
+    rowPressed: {
+      backgroundColor: color.surfaceAlt2,
+      transform: [{ scale: 0.99 }],
+    },
+    rowSelected: {
+      backgroundColor: color.primaryStrong,
+    },
+    dashed: {
+      borderWidth: 1,
+      borderColor: color.border,
+      borderStyle: "dashed",
+    },
+    threadCol: {
+      alignItems: "center",
+      alignSelf: "stretch",
+    },
+    threadLine: {
+      flex: 1,
+      width: 1,
+      backgroundColor: color.border,
+      marginTop: space.xs,
+    },
+    iconTile: {
+      width: 44,
+      height: 44,
+      borderRadius: radius.full,
+      backgroundColor: color.tintPrimary,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    iconTileSelected: {
+      backgroundColor: color.primary,
+    },
+    body: {
+      flex: 1,
+      gap: space.xs,
+    },
+    trailing: {
+      alignItems: "flex-end",
+      justifyContent: "center",
+    },
+    card: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.cardPadding,
+      gap: space.sm,
+      ...getElevationStyle("card"),
+    },
+    cardSoft: {
+      ...getElevationStyle("cardSoft"),
+    },
+    statCell: {
+      backgroundColor: color.surfaceAlt2,
+      borderRadius: radius.md,
+      padding: space.md,
+      gap: space.xs,
+    },
+    statCellInverted: {
+      backgroundColor: color.primaryStrong,
+    },
+    groupHeader: {
+      minHeight: 28,
+      paddingHorizontal: space.xs,
+      paddingVertical: space.xs,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+  });

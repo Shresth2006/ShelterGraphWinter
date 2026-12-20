@@ -24,16 +24,16 @@ describe("token generator (A5)", () => {
     const tokens = buildTokensFromMarkdown(markdown);
 
     expect(tokens.version).toBe(3);
-    expect(tokens.colors.primary).toBe("#C76F4A");
-    expect(tokens.colors.primaryStrong).toBe("#A8532F");
-    expect(tokens.colors.surface).toBe("#F5EFE4");
+    expect(tokens.colors.primary).toBe("#B64E29");
+    expect(tokens.colors.primaryStrong).toBe("#963B1E");
+    expect(tokens.colors.surface).toBe("#FFF8F4");
     expect(tokens.rounded.lg).toBe(20);
     expect(tokens.typography.displayXl?.fontSize).toBe(64);
     expect(tokens.typography.labelMd?.fontSize).toBe(12);
     expect(tokens.typography.labelUppercaseSm).toBeUndefined();
-    expect(tokens.components.buttonPrimary?.backgroundColor).toBe("#A8532F");
+    expect(tokens.components.buttonPrimary?.backgroundColor).toBe("#963B1E");
     expect(tokens.components.buttonPrimary?.rounded).toBe(9999);
-    expect(tokens.components.card?.padding).toBe(24);
+    expect(tokens.components.card?.padding).toBe(16);
     expect(tokens.components.card?.rounded).toBe(20);
   });
 

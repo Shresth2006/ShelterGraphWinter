@@ -1,12 +1,14 @@
+import { useEffect, useState, useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Platform, Pressable, StyleSheet, View } from "react-native";
-import { BlurView } from "expo-blur";
+import { Animated, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { environment } from "@/config/environment";
+import { useMotion } from "@/theme/useMotion";
+import { useMembership } from "@/auth/MembershipProvider";
 import { TEST_IDS } from "@/testing/ids";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { Badge } from "./Badges";
 import { IconButton } from "./Button";
 import { Icon, type WinterIconName } from "./Icon";
@@ -37,9 +39,12 @@ export function TopAppBar({
   leftAction,
   rightAction,
 }: TopAppBarProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { membership } = useMembership();
   const showRoleTag = Boolean(role && role !== "COMMUNITY");
 
   return (
@@ -68,14 +73,27 @@ export function TopAppBar({
             ))}
         </View>
         <View style={styles.appBarTitleCell}>
-          <Text variant="displayMd" tone="default" numberOfLines={1} style={styles.appBarTitle}>
+          <Text variant="headlineMd" tone="default" numberOfLines={1} style={styles.appBarTitle}>
             {title}
           </Text>
           {showRoleTag && role ? (
             <Badge label={t(ROLE_KEY[role])} pillTone="atmospheric" testID={TEST_IDS.roleChip} />
           ) : null}
         </View>
-        <View style={styles.appBarRight}>{rightAction ?? <LanguageToggle />}</View>
+        <View style={styles.appBarRight}>
+          {rightAction ?? (
+            <>
+              <LanguageToggle />
+              {membership?.profile ? (
+                <IconButton
+                  icon="user"
+                  accessibilityLabel={t("title.profile")}
+                  onPress={() => router.push("/account/profile")}
+                />
+              ) : null}
+            </>
+          )}
+        </View>
       </View>
     </View>
   );
@@ -95,13 +113,40 @@ export interface TabBarProps {
 }
 
 export function TabBar({ items, activeKey, onSelect }: TabBarProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const insets = useSafeAreaInsets();
   const bottomOffset = Math.max(insets.bottom, space.sm);
   const iconOnlyInactive = items.length >= 4;
-  const useBlur = !environment.lowFx && Platform.OS !== "web";
+  const activeIndex = Math.max(
+    0,
+    items.findIndex((item) => item.key === activeKey),
+  );
+  const [width, setWidth] = useState(0);
+  const [position] = useState(() => new Animated.Value(0));
+  const { reduceMotion } = useMotion();
+  const tabWidth = Math.max(0, (width - (items.length - 1) * space.xs) / Math.max(1, items.length));
+  useEffect(() => {
+    const next = activeIndex * (tabWidth + space.xs);
+    if (reduceMotion) position.setValue(next);
+    else
+      Animated.spring(position, {
+        toValue: next,
+        stiffness: 420,
+        damping: 36,
+        mass: 0.8,
+        useNativeDriver: true,
+      }).start();
+  }, [activeIndex, tabWidth, position, reduceMotion]);
 
   const tabGrid = (
-    <View style={styles.tabGrid}>
+    <View style={styles.tabGrid} onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+      {tabWidth > 0 ? (
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.tabIndicator, { width: tabWidth, transform: [{ translateX: position }] }]}
+        />
+      ) : null}
       {items.map((item) => {
         const active = item.key === activeKey;
         const showLabel = active || !iconOnlyInactive;
@@ -115,7 +160,7 @@ export function TabBar({ items, activeKey, onSelect }: TabBarProps): ReactElemen
             onPress={() => onSelect(item.key)}
             style={({ pressed }) => [
               styles.tabItem,
-              active ? styles.tabActive : pressed ? styles.tabPressed : undefined,
+              active && !width ? styles.tabActive : pressed ? styles.tabPressed : undefined,
             ]}
           >
             <View style={styles.tabInner}>
@@ -147,83 +192,88 @@ export function TabBar({ items, activeKey, onSelect }: TabBarProps): ReactElemen
       style={[styles.tabBarOuter, getElevationStyle("nav"), { marginBottom: bottomOffset }]}
       testID={TEST_IDS.tabBar}
     >
-      {useBlur ? (
-        <BlurView intensity={18} tint="light" style={styles.tabBarBlur}>
-          {tabGrid}
-        </BlurView>
-      ) : (
-        <View style={[styles.tabBarBlur, styles.tabBarFallback]}>{tabGrid}</View>
-      )}
+      <View style={[styles.tabBarBlur, styles.tabBarFallback]}>{tabGrid}</View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  appBarOuter: {
-    backgroundColor: "transparent",
-  },
-  appBarRow: {
-    minHeight: 56,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: space.gutter,
-    gap: space.sm,
-  },
-  appBarLeft: {
-    minWidth: 44,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  appBarTitleCell: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.sm,
-    minWidth: 0,
-  },
-  appBarTitle: {
-    flexShrink: 1,
-  },
-  appBarRight: {
-    alignItems: "flex-end",
-    justifyContent: "center",
-  },
-  tabBarOuter: {
-    marginHorizontal: space.md,
-    borderRadius: radius.xl,
-    overflow: "hidden",
-  },
-  tabBarBlur: {
-    paddingVertical: space.sm,
-    paddingHorizontal: space.sm,
-  },
-  tabBarFallback: {
-    backgroundColor: color.navFill,
-  },
-  tabGrid: {
-    minHeight: 52,
-    flexDirection: "row",
-    gap: space.xs,
-  },
-  tabItem: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: radius.full,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: space.xs,
-    paddingVertical: space.xs,
-  },
-  tabInner: {
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.xs,
-    width: "100%",
-  },
-  tabActive: {
-    backgroundColor: color.tintPrimary,
-  },
-  tabPressed: {
-    backgroundColor: color.tintNeutral,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    appBarOuter: {
+      backgroundColor: "transparent",
+    },
+    appBarRow: {
+      minHeight: 56,
+      flexDirection: "row",
+      alignItems: "center",
+      paddingHorizontal: space.gutter,
+      gap: space.sm,
+    },
+    appBarLeft: {
+      minWidth: 44,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    appBarTitleCell: {
+      flex: 1,
+      flexDirection: "column",
+      alignItems: "flex-start",
+      gap: space.xs,
+      minWidth: 0,
+    },
+    appBarTitle: {
+      flexShrink: 1,
+    },
+    appBarRight: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: space.xs,
+    },
+    tabBarOuter: {
+      marginHorizontal: space.md,
+      borderRadius: radius.xl,
+      overflow: "hidden",
+    },
+    tabBarBlur: {
+      paddingVertical: space.sm,
+      paddingHorizontal: space.sm,
+    },
+    tabBarFallback: {
+      backgroundColor: color.navFill,
+    },
+    tabGrid: {
+      minHeight: 52,
+      flexDirection: "row",
+      gap: space.xs,
+    },
+    tabItem: {
+      flex: 1,
+      minHeight: 48,
+      borderRadius: radius.full,
+      alignItems: "center",
+      justifyContent: "center",
+      paddingHorizontal: space.xs,
+      paddingVertical: space.xs,
+    },
+    tabInner: {
+      alignItems: "center",
+      justifyContent: "center",
+      gap: space.xs,
+      width: "100%",
+    },
+    tabIndicator: {
+      position: "absolute",
+      top: 0,
+      bottom: 0,
+      left: 0,
+      backgroundColor: color.tintPrimary,
+      borderRadius: radius.full,
+    },
+    tabActive: {
+      backgroundColor: color.tintPrimary,
+    },
+    tabPressed: {
+      backgroundColor: color.tintNeutral,
+    },
+  });

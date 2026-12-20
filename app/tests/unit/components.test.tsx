@@ -73,7 +73,7 @@ describe("Track B component rendering (K2)", () => {
     );
     expect(
       renderTree(React.createElement(StatusBadge, { status: "PENDING_VERIFICATION" })),
-    ).toContain("Waiting to check");
+    ).toContain("Awaiting verification");
     expect(
       renderTree(React.createElement(ProgressBar, { value: 12, max: 40, valueLabel: "12/40" })),
     ).toContain("12/40");

@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
@@ -5,7 +7,7 @@ import { ButtonSecondary } from "@/components/ui/Button";
 import { Icon, type WinterIconName } from "@/components/ui/Icon";
 import { Text } from "@/components/ui/Text";
 import { WatercolorWash } from "@/components/ui/WatercolorWash";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 
 export function EmptyState({
   title,
@@ -22,6 +24,8 @@ export function EmptyState({
   icon?: WinterIconName;
   testID?: string;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   return (
     <View testID={testID} style={[styles.container, getElevationStyle("card")]}>
       <WatercolorWash variant="lavender" size={120}>
@@ -53,6 +57,8 @@ export function ErrorState({
   onRetry?: () => void;
   testID?: string;
 }): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const displayTitle = title ?? t("title.unableToLoad");
   const displayRetry = retryLabel ?? t("btn.retry");
@@ -82,20 +88,21 @@ export function ErrorState({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.xl,
-    gap: space.md,
-    alignItems: "center",
-  },
-  errorCircle: {
-    width: 64,
-    height: 64,
-    borderRadius: radius.full,
-    backgroundColor: color.tintAlert,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.xl,
+      gap: space.md,
+      alignItems: "center",
+    },
+    errorCircle: {
+      width: 64,
+      height: 64,
+      borderRadius: radius.full,
+      backgroundColor: color.tintAlert,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+  });

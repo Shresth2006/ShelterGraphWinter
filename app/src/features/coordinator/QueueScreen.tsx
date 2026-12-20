@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { RefreshControl, StyleSheet, View, useWindowDimensions } from "react-native";
@@ -27,7 +29,7 @@ import { queryKeys } from "@/state/queryClient";
 import { useMapSelectionStore } from "@/state/stores";
 import { useOnlineFocusWiring, usePollWhileFocused } from "@/state/useOnlineFocus";
 import { TEST_IDS } from "@/testing/ids";
-import { color, space } from "@/theme/tokens";
+import { space } from "@/theme/tokens";
 import { CoordinatorHeaderStrip, NeedsReviewStrip } from "./CoordinatorHeaderStrip";
 import { useVerifyRequestMutation } from "./mutations";
 
@@ -35,6 +37,8 @@ type QueueTab = "PENDING" | "VERIFIED" | "NEEDS_REVIEW";
 type SortOrder = "OLDEST" | "LARGEST";
 
 export function QueueScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const { workspaceId } = useEffectiveSession();
   const { isOnline } = useOnlineFocusWiring();
@@ -379,45 +383,46 @@ export function QueueScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: color.surface,
-  },
-  tabletRow: {
-    flexDirection: "row",
-  },
-  pane: {
-    flex: 1,
-  },
-  detailPane: {
-    flex: 1,
-    borderLeftWidth: 1,
-    borderColor: color.border,
-    padding: space.md,
-    backgroundColor: color.surface,
-  },
-  headerStack: {
-    gap: space.xs,
-  },
-  sortBar: {
-    padding: space.md,
-    gap: space.xs,
-    borderBottomWidth: 1,
-    borderColor: color.border,
-    backgroundColor: color.surfaceAlt,
-  },
-  rowTrailing: {
-    alignItems: "flex-end",
-    gap: space.xs,
-  },
-  pad: {
-    padding: space.md,
-  },
-  sheetBody: {
-    gap: space.md,
-  },
-  miniMapBox: {
-    height: 180,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: color.surface,
+    },
+    tabletRow: {
+      flexDirection: "row",
+    },
+    pane: {
+      flex: 1,
+    },
+    detailPane: {
+      flex: 1,
+      borderLeftWidth: 1,
+      borderColor: color.border,
+      padding: space.md,
+      backgroundColor: color.surface,
+    },
+    headerStack: {
+      gap: space.xs,
+    },
+    sortBar: {
+      padding: space.md,
+      gap: space.xs,
+      borderBottomWidth: 1,
+      borderColor: color.border,
+      backgroundColor: color.surfaceAlt,
+    },
+    rowTrailing: {
+      alignItems: "flex-end",
+      gap: space.xs,
+    },
+    pad: {
+      padding: space.md,
+    },
+    sheetBody: {
+      gap: space.md,
+    },
+    miniMapBox: {
+      height: 180,
+    },
+  });

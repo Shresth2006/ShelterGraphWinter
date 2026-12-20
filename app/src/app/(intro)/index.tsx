@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -11,7 +13,7 @@ import { PaperBackground } from "@/components/ui/PaperBackground";
 import { Text } from "@/components/ui/Text";
 import { WatercolorWash } from "@/components/ui/WatercolorWash";
 import { useAppStore } from "@/state/appStore";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 
 const SLIDES: { titleKey: string; bodyKey: string; icon: WinterIconName }[] = [
   { titleKey: "title.intro1", bodyKey: "msg.intro1", icon: "house-line" },
@@ -20,6 +22,8 @@ const SLIDES: { titleKey: string; bodyKey: string; icon: WinterIconName }[] = [
 ];
 
 export default function IntroScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -101,46 +105,47 @@ export default function IntroScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    paddingHorizontal: space.gutter,
-    justifyContent: "space-between",
-    gap: space.md,
-  },
-  topRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  center: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.md,
-    paddingHorizontal: space.md,
-  },
-  washWrap: {
-    borderRadius: radius.full,
-    marginBottom: space.sm,
-  },
-  dots: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: space.sm,
-  },
-  dot: {
-    width: 10,
-    height: 10,
-    borderRadius: radius.full,
-    backgroundColor: color.inkFaint,
-  },
-  dotActive: {
-    width: 24,
-    backgroundColor: color.primaryStrong,
-  },
-  footer: {
-    paddingTop: space.sm,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      paddingHorizontal: space.gutter,
+      justifyContent: "space-between",
+      gap: space.md,
+    },
+    topRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    center: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      gap: space.md,
+      paddingHorizontal: space.md,
+    },
+    washWrap: {
+      borderRadius: radius.full,
+      marginBottom: space.sm,
+    },
+    dots: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: space.sm,
+    },
+    dot: {
+      width: 10,
+      height: 10,
+      borderRadius: radius.full,
+      backgroundColor: color.inkFaint,
+    },
+    dotActive: {
+      width: 24,
+      backgroundColor: color.primaryStrong,
+    },
+    footer: {
+      paddingTop: space.sm,
+    },
+  });

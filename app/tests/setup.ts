@@ -35,7 +35,11 @@ vi.mock("react-native", () => {
       Text: createComponent("AnimatedText"),
       Value: class {
         constructor(public v: number) {}
+        setValue(value: number) {
+          this.v = value;
+        }
       },
+      spring: () => ({ start: vi.fn(), stop: vi.fn() }),
       timing: () => ({ start: vi.fn(), stop: vi.fn() }),
     },
     StyleSheet: {
@@ -45,6 +49,7 @@ vi.mock("react-native", () => {
       flatten: (s: unknown) => s,
     },
     PixelRatio: { getFontScale: () => 1 },
+    useColorScheme: () => "light",
     useWindowDimensions: () => ({ width: 360, height: 800, scale: 2, fontScale: 1 }),
     AccessibilityInfo: {
       announceForAccessibility: vi.fn(),

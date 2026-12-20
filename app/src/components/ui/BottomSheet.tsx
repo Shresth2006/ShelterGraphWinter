@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useEffect, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -12,7 +14,8 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { focusForScreenReader } from "@/lib/a11y";
-import { color, getElevationStyle, overlayScrim, radius, space } from "@/theme/tokens";
+import { useMotion } from "@/theme/useMotion";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 import { ButtonPrimary, ButtonText } from "./Button";
 import { DashedDivider } from "./HairlineGrid";
 import { Text } from "./Text";
@@ -49,7 +52,10 @@ export function BottomSheet({
   testID,
   confirmAction,
 }: BottomSheetProps): ReactElement | null {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
+  const { reduceMotion } = useMotion();
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const titleRef = useRef<ComponentRef<typeof View> | null>(null);
@@ -71,7 +77,12 @@ export function BottomSheet({
     snap === "full" ? height * 0.9 : snap === "half" ? height * 0.55 : height * 0.78;
 
   return (
-    <Modal visible={visible} transparent animationType="none" onRequestClose={onClose}>
+    <Modal
+      visible={visible}
+      transparent
+      animationType={reduceMotion ? "none" : "slide"}
+      onRequestClose={onClose}
+    >
       <View style={styles.root}>
         <Pressable
           accessibilityRole="button"
@@ -132,53 +143,54 @@ export function BottomSheet({
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    justifyContent: "flex-end",
-  },
-  backdrop: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: overlayScrim,
-  },
-  sheet: {
-    backgroundColor: color.surfaceAlt,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    overflow: "hidden",
-  },
-  grabberRow: {
-    alignItems: "center",
-    paddingTop: space.md,
-    paddingBottom: space.xs,
-  },
-  grabber: {
-    width: 40,
-    height: 4,
-    backgroundColor: color.inkFaint,
-    borderRadius: radius.full,
-  },
-  headerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: space.lg,
-    paddingBottom: space.sm,
-  },
-  title: {
-    flex: 1,
-  },
-  bodyScroll: {
-    flexGrow: 0,
-  },
-  bodyContent: {
-    padding: space.lg,
-    gap: space.md,
-  },
-  confirmFooter: {
-    paddingHorizontal: space.lg,
-    paddingTop: space.md,
-    gap: space.xs,
-    alignItems: "center",
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      justifyContent: "flex-end",
+    },
+    backdrop: {
+      ...StyleSheet.absoluteFill,
+      backgroundColor: color.scrim,
+    },
+    sheet: {
+      backgroundColor: color.surfaceAlt,
+      borderTopLeftRadius: radius.xl,
+      borderTopRightRadius: radius.xl,
+      overflow: "hidden",
+    },
+    grabberRow: {
+      alignItems: "center",
+      paddingTop: space.md,
+      paddingBottom: space.xs,
+    },
+    grabber: {
+      width: 40,
+      height: 4,
+      backgroundColor: color.inkFaint,
+      borderRadius: radius.full,
+    },
+    headerRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      paddingHorizontal: space.lg,
+      paddingBottom: space.sm,
+    },
+    title: {
+      flex: 1,
+    },
+    bodyScroll: {
+      flexGrow: 0,
+    },
+    bodyContent: {
+      padding: space.lg,
+      gap: space.md,
+    },
+    confirmFooter: {
+      paddingHorizontal: space.lg,
+      paddingTop: space.md,
+      gap: space.xs,
+      alignItems: "center",
+    },
+  });

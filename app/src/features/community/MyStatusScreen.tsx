@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { AccessibilityInfo, ScrollView, StyleSheet, View } from "react-native";
@@ -22,7 +24,7 @@ import { queryKeys } from "@/state/queryClient";
 import { useCurrentRequestStore } from "@/state/stores";
 import { useOnlineFocusWiring, usePollWhileFocused } from "@/state/useOnlineFocus";
 import { TEST_IDS } from "@/testing/ids";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 
 const STATUS_MSG_KEY: Record<RequestLifecycleStatus, string> = {
   PENDING_VERIFICATION: "msg.statusWaiting",
@@ -34,6 +36,8 @@ const STATUS_MSG_KEY: Record<RequestLifecycleStatus, string> = {
 };
 
 export function MyStatusScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
   const { isOnline } = useOnlineFocusWiring();
@@ -204,51 +208,52 @@ export function MyStatusScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
-  content: {
-    padding: space.gutter,
-    gap: space.md,
-    paddingBottom: space.xxl,
-  },
-  heroCard: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.xl,
-    alignItems: "center",
-    gap: space.sm,
-  },
-  statusWashWrap: {
-    borderRadius: radius.full,
-    marginBottom: space.xs,
-  },
-  detailsCard: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.md,
-    gap: space.xs,
-  },
-  detailsBody: {
-    gap: space.xs,
-    paddingTop: space.xs,
-  },
-  footerRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  skeletonHero: {
-    height: 160,
-    backgroundColor: color.tintNeutral,
-    borderRadius: radius.lg,
-  },
-  skeletonTimeline: {
-    height: 100,
-    backgroundColor: color.tintNeutral,
-    borderRadius: radius.lg,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: "transparent",
+    },
+    content: {
+      padding: space.gutter,
+      gap: space.md,
+      paddingBottom: space.xxl,
+    },
+    heroCard: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.xl,
+      alignItems: "center",
+      gap: space.sm,
+    },
+    statusWashWrap: {
+      borderRadius: radius.full,
+      marginBottom: space.xs,
+    },
+    detailsCard: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.md,
+      gap: space.xs,
+    },
+    detailsBody: {
+      gap: space.xs,
+      paddingTop: space.xs,
+    },
+    footerRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: space.sm,
+    },
+    skeletonHero: {
+      height: 160,
+      backgroundColor: color.tintNeutral,
+      borderRadius: radius.lg,
+    },
+    skeletonTimeline: {
+      height: 100,
+      backgroundColor: color.tintNeutral,
+      borderRadius: radius.lg,
+    },
+  });

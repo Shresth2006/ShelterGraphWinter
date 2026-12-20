@@ -52,6 +52,7 @@ import {
   XCircleIcon,
 } from "phosphor-react-native";
 import i18n from "@/i18n";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { color, type ColorToken } from "@/theme/tokens";
 
 type PhosphorComponent = ComponentType<{
@@ -175,7 +176,7 @@ export interface IconProps {
   accessibilityLabel?: string;
 }
 
-const TONE_COLOR_MAP: Record<IconTone, string> = {
+const toneColorMap = (color: ThemeColors): Record<IconTone, string> => ({
   default: color.onSurface,
   muted: color.onSurfaceVariant,
   inverse: color.onPrimary,
@@ -187,15 +188,19 @@ const TONE_COLOR_MAP: Record<IconTone, string> = {
   warm: color.warmInk,
   heavy: color.heavyInk,
   atmospheric: color.atmosphericInk,
-};
+});
 
 export function isKnownIconName(name: string): name is WinterIconName {
   return name in PHOSPHOR_ICON_REGISTRY;
 }
 
-export function resolveIconColor(tone: IconTone = "default", colorToken?: ColorToken): string {
-  if (colorToken) return color[colorToken];
-  return TONE_COLOR_MAP[tone];
+export function resolveIconColor(
+  tone: IconTone = "default",
+  colorToken?: ColorToken,
+  palette: ThemeColors = color,
+): string {
+  if (colorToken) return palette[colorToken];
+  return toneColorMap(palette)[tone];
 }
 
 function MissingIconFallback({ size, stroke }: { size: number; stroke: string }): ReactElement {
@@ -237,7 +242,7 @@ export function Icon({
   tone = "default",
   colorToken,
 }: IconProps): ReactElement | null {
-  const resolvedColor = resolveIconColor(tone, colorToken);
+  const resolvedColor = resolveIconColor(tone, colorToken, useThemeColors());
   if (!isKnownIconName(name)) {
     const isDev = typeof __DEV__ !== "undefined" ? __DEV__ : process.env.NODE_ENV !== "production";
     return isDev ? <MissingIconFallback size={size} stroke={resolvedColor} /> : null;

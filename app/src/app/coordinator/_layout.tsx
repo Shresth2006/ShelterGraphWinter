@@ -1,3 +1,6 @@
+import { useMotion } from "@/theme/useMotion";
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { Tabs, usePathname, useRouter } from "expo-router";
@@ -6,12 +9,14 @@ import { TabBar, TopAppBar } from "../../components/ui/NavigationChrome";
 import { NoticeBanner } from "../../components/ui/NoticeBanner";
 import { useOnlineFocusWiring } from "../../state/useOnlineFocus";
 import { TEST_IDS } from "../../testing/ids";
-import { color } from "../../theme/tokens";
 
 export { RouteErrorBoundary as ErrorBoundary } from "../../components/RouteErrorBoundary";
 
 export default function CoordinatorLayout() {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
+  const { reduceMotion } = useMotion();
   const router = useRouter();
   const pathname = usePathname();
   const { isOnline } = useOnlineFocusWiring();
@@ -47,7 +52,7 @@ export default function CoordinatorLayout() {
           />
         ) : null}
         <Tabs
-          screenOptions={{ headerShown: false, animation: "none" }}
+          screenOptions={{ headerShown: false, animation: reduceMotion ? "none" : "fade" }}
           tabBar={() => (
             <TabBar
               items={coordinatorTabs}
@@ -72,9 +77,10 @@ export default function CoordinatorLayout() {
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: color.surface,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: color.surface,
+    },
+  });

@@ -3,7 +3,6 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
 import { useAuth } from "@/auth/AuthProvider";
-import { useMembership } from "@/auth/MembershipProvider";
 import { roleHome } from "@/auth/roleRouting";
 import { Badge } from "@/components/ui/Badges";
 import { ButtonPrimary, ButtonText } from "@/components/ui/Button";
@@ -19,7 +18,6 @@ export default function LoginScreen(): ReactElement {
   const { t } = useTranslation();
   const router = useRouter();
   const auth = useAuth();
-  const { membership } = useMembership();
   const scenario = useDevScenarioStore();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -38,8 +36,7 @@ export default function LoginScreen(): ReactElement {
     setBusy(true);
     try {
       await auth.login();
-      const target = roleHome(membership?.role ?? scenario.activeRole);
-      if (target) router.replace(target);
+      router.replace("/");
     } catch {
       setError(t("msg.loginFailed"));
     } finally {

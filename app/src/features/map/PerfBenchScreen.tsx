@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -9,7 +11,7 @@ import { environment } from "@/config/environment";
 import { useClusteredPoints, type ClusterablePoint } from "@/features/map/useClusteredPoints";
 import { WinterMap } from "@/features/map/WinterMap";
 import type { MapMarkerItem } from "@/features/map/WinterMap.types";
-import { color, space } from "@/theme/tokens";
+import { space } from "@/theme/tokens";
 
 function generateSeededPoints(count: number): ClusterablePoint<{ id: string }>[] {
   let seed = 42;
@@ -26,6 +28,8 @@ function generateSeededPoints(count: number): ClusterablePoint<{ id: string }>[]
 }
 
 export function PerfBenchScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const [sampleSize, setSampleSize] = useState<100 | 500 | 1000>(500);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -92,16 +96,17 @@ export function PerfBenchScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: color.surface,
-  },
-  content: {
-    padding: space.md,
-    gap: space.md,
-  },
-  mapWrap: {
-    height: 360,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: color.surface,
+    },
+    content: {
+      padding: space.md,
+      gap: space.md,
+    },
+    mapWrap: {
+      height: 360,
+    },
+  });

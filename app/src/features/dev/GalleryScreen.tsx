@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, View } from "react-native";
@@ -21,9 +23,11 @@ import { PaperBackground } from "@/components/ui/PaperBackground";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Text } from "@/components/ui/Text";
 import { INITIAL_SHELTERS, shelterToPublic } from "@/mocks/fixtures/data";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 
 export function GalleryScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const [chipVal, setChipVal] = useState<"MAP" | "LIST">("LIST");
   const [stepperVal, setStepperVal] = useState(3);
@@ -193,39 +197,40 @@ export function GalleryScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
-  content: {
-    paddingBottom: space.xl,
-  },
-  block: {
-    padding: space.gutter,
-    gap: space.md,
-  },
-  row: {
-    flexDirection: "row",
-    gap: space.sm,
-  },
-  wrapRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: space.xs,
-  },
-  iconGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    padding: space.gutter,
-    gap: space.sm,
-  },
-  iconItem: {
-    width: "30%",
-    borderRadius: radius.md,
-    padding: space.sm,
-    alignItems: "center",
-    gap: space.xs,
-    backgroundColor: color.surfaceAlt,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: "transparent",
+    },
+    content: {
+      paddingBottom: space.xl,
+    },
+    block: {
+      padding: space.gutter,
+      gap: space.md,
+    },
+    row: {
+      flexDirection: "row",
+      gap: space.sm,
+    },
+    wrapRow: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: space.xs,
+    },
+    iconGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      padding: space.gutter,
+      gap: space.sm,
+    },
+    iconItem: {
+      width: "30%",
+      borderRadius: radius.md,
+      padding: space.sm,
+      alignItems: "center",
+      gap: space.xs,
+      backgroundColor: color.surfaceAlt,
+    },
+  });

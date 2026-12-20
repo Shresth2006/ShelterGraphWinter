@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
@@ -7,7 +9,7 @@ import { IconButton } from "@/components/ui/Button";
 import { NoticeBanner } from "@/components/ui/NoticeBanner";
 import { Text } from "@/components/ui/Text";
 import { environment } from "@/config/environment";
-import { color, radius, space } from "@/theme/tokens";
+import { radius, space } from "@/theme/tokens";
 import { useMotion } from "@/theme/useMotion";
 import { boundsOf, circlePolygon, clusterMarkers } from "./geo";
 import { MAP_STYLE } from "./mapConfig";
@@ -63,6 +65,8 @@ export function WinterMap({
   testID,
   style,
 }: WinterMapProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MLMap | null>(null);
@@ -124,7 +128,7 @@ export function WinterMap({
       try {
         const [mod, resolvedStyle] = await Promise.all([
           import("maplibre-gl"),
-          loadWinterStyle().catch(() => MAP_STYLE),
+          loadWinterStyle(undefined, color).catch(() => MAP_STYLE),
         ]);
         const maplibregl = (
           "default" in mod && mod.default
@@ -187,7 +191,7 @@ export function WinterMap({
       mapRef.current?.remove();
       mapRef.current = null;
     };
-  }, [retryToken]);
+  }, [retryToken, color]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -414,40 +418,41 @@ export function WinterMap({
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    minHeight: 240,
-    backgroundColor: color.surfaceAlt2,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
-  canvasWrap: {
-    flex: 1,
-    position: "relative",
-    minHeight: 200,
-  },
-  webCanvas: {
-    position: "absolute",
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-  } as unknown as Record<string, unknown>,
-  errorWrap: {
-    padding: space.sm,
-    backgroundColor: color.surface,
-  },
-  controlsColumn: {
-    position: "absolute",
-    top: space.sm,
-    right: space.sm,
-    gap: space.xs,
-    zIndex: 10,
-  },
-  attributionBar: {
-    backgroundColor: color.surfaceAlt,
-    paddingHorizontal: space.sm,
-    paddingVertical: space.xs,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      minHeight: 240,
+      backgroundColor: color.surfaceAlt2,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+    },
+    canvasWrap: {
+      flex: 1,
+      position: "relative",
+      minHeight: 200,
+    },
+    webCanvas: {
+      position: "absolute",
+      top: 0,
+      right: 0,
+      bottom: 0,
+      left: 0,
+    } as unknown as Record<string, unknown>,
+    errorWrap: {
+      padding: space.sm,
+      backgroundColor: color.surface,
+    },
+    controlsColumn: {
+      position: "absolute",
+      top: space.sm,
+      right: space.sm,
+      gap: space.xs,
+      zIndex: 10,
+    },
+    attributionBar: {
+      backgroundColor: color.surfaceAlt,
+      paddingHorizontal: space.sm,
+      paddingVertical: space.xs,
+    },
+  });

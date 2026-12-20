@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
@@ -9,9 +11,11 @@ import { PaperBackground } from "@/components/ui/PaperBackground";
 import { Text } from "@/components/ui/Text";
 import { useAppStore } from "@/state/appStore";
 import { useLanguageStore } from "@/state/languageStore";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 
 export default function OnboardingLanguageScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
   const lang = useLanguageStore((s) => s.lang);
@@ -64,24 +68,25 @@ export default function OnboardingLanguageScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    padding: space.gutter,
-    gap: space.lg,
-  },
-  tiles: {
-    gap: space.md,
-  },
-  tile: {
-    minHeight: 72,
-    borderRadius: radius.lg,
-    backgroundColor: color.surfaceAlt,
-    paddingHorizontal: space.lg,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  tileActive: {
-    backgroundColor: color.primaryStrong,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    content: {
+      padding: space.gutter,
+      gap: space.lg,
+    },
+    tiles: {
+      gap: space.md,
+    },
+    tile: {
+      minHeight: 72,
+      borderRadius: radius.lg,
+      backgroundColor: color.surfaceAlt,
+      paddingHorizontal: space.lg,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+    },
+    tileActive: {
+      backgroundColor: color.primaryStrong,
+    },
+  });

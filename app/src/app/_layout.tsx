@@ -1,4 +1,6 @@
 import "@/i18n";
+import { useMotion } from "@/theme/useMotion";
+import { useDarkMode, useThemeColors } from "@/theme/appearance";
 import { useEffect, useState } from "react";
 import { Platform } from "react-native";
 import * as Linking from "expo-linking";
@@ -34,20 +36,37 @@ const WEB_INITIAL_METRICS: Metrics = {
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function Routes() {
-  const { role, membership } = useEffectiveSession();
+  const colors = useThemeColors();
+  const { reduceMotion } = useMotion();
+  const { role, membership, isMockMode } = useEffectiveSession();
+  const ready = Boolean(membership && (isMockMode || membership.profile));
   const useMocks = useDevScenarioStore((s) => s.useMocks);
 
   return (
-    <Stack screenOptions={{ headerShown: false, animation: "none" }}>
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        animation: reduceMotion ? "none" : "fade",
+        contentStyle: { backgroundColor: colors.surface },
+      }}
+    >
       <Stack.Screen name="index" />
       <Stack.Screen name="demo" />
-      <Stack.Protected guard={Boolean(membership) && role === "COMMUNITY"}>
+      <Stack.Screen name="auth/callback" />
+      <Stack.Screen name="auth/logout" />
+      <Stack.Protected guard={Boolean(membership) && !ready}>
+        <Stack.Screen name="complete-profile" />
+      </Stack.Protected>
+      <Stack.Protected guard={ready}>
+        <Stack.Screen name="account" />
+      </Stack.Protected>
+      <Stack.Protected guard={ready && role === "COMMUNITY"}>
         <Stack.Screen name="community" />
       </Stack.Protected>
-      <Stack.Protected guard={Boolean(membership) && role === "COORDINATOR"}>
+      <Stack.Protected guard={ready && role === "COORDINATOR"}>
         <Stack.Screen name="coordinator" />
       </Stack.Protected>
-      <Stack.Protected guard={Boolean(membership) && role === "RESPONDER"}>
+      <Stack.Protected guard={ready && role === "RESPONDER"}>
         <Stack.Screen name="responder" />
       </Stack.Protected>
       <Stack.Protected guard={environment.enableDevPanel || useMocks}>
@@ -76,15 +95,16 @@ function ScopedRoutes() {
 }
 
 function MembershipRoutes() {
-  const { status } = useAuth();
+  const { status, sessionVersion } = useAuth();
   return (
-    <MembershipProvider key={status} enabled={status === "signed-in"}>
+    <MembershipProvider key={`${status}:${sessionVersion}`} enabled={status === "signed-in"}>
       <ScopedRoutes />
     </MembershipProvider>
   );
 }
 
 export default function RootLayout() {
+  const dark = useDarkMode();
   const { ready } = useAppFonts(3000);
   const langHydrated = useLanguageStore((s) => s.hydrated);
   const hydrateLanguage = useLanguageStore((s) => s.hydrate);
@@ -122,7 +142,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider initialMetrics={Platform.OS === "web" ? WEB_INITIAL_METRICS : undefined}>
-      <StatusBar style="dark" />
+      <StatusBar style={dark ? "light" : "dark"} />
       <AuthProvider>
         <MembershipRoutes />
       </AuthProvider>

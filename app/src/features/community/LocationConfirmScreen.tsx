@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import { useCallback, useEffect, useMemo, useState, type ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, ScrollView, StyleSheet, View } from "react-native";
@@ -20,7 +22,7 @@ import { coarsen, type LatLng } from "@/lib/geo";
 import { getForegroundFix } from "@/location/foreground";
 import { useDevScenarioStore, useRequestDraftStore } from "@/state/stores";
 import { TEST_IDS } from "@/testing/ids";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 
 type GpsState =
   "locating" | "available" | "denied" | "disabled" | "timeout" | "unavailable" | "manual";
@@ -38,6 +40,8 @@ export function LocationStepPanel({
   primaryLoading = false,
   onPrimaryConfirmed,
 }: LocationStepPanelProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const source = useRequestDraftStore((s) => s.source);
   const draftLocation = useRequestDraftStore((s) => s.location);
@@ -252,6 +256,8 @@ export function LocationStepPanel({
 }
 
 export function LocationConfirmScreen(): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t } = useTranslation();
   const router = useRouter();
 
@@ -271,37 +277,38 @@ export function LocationConfirmScreen(): ReactElement {
   );
 }
 
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: "transparent",
-  },
-  scrollContent: {
-    padding: space.gutter,
-    gap: space.md,
-    paddingBottom: space.xxl,
-  },
-  panel: {
-    gap: space.md,
-  },
-  mapBox: {
-    height: 220,
-    borderRadius: radius.lg,
-    overflow: "hidden",
-  },
-  consentCard: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.cardPadding,
-    gap: space.sm,
-  },
-  consentRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  consentText: {
-    flex: 1,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    root: {
+      flex: 1,
+      backgroundColor: "transparent",
+    },
+    scrollContent: {
+      padding: space.gutter,
+      gap: space.md,
+      paddingBottom: space.xxl,
+    },
+    panel: {
+      gap: space.md,
+    },
+    mapBox: {
+      height: 220,
+      borderRadius: radius.lg,
+      overflow: "hidden",
+    },
+    consentCard: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.cardPadding,
+      gap: space.sm,
+    },
+    consentRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      gap: space.sm,
+    },
+    consentText: {
+      flex: 1,
+    },
+  });

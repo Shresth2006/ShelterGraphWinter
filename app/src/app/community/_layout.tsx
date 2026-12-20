@@ -1,3 +1,4 @@
+import { useMotion } from "@/theme/useMotion";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -17,6 +18,7 @@ export { RouteErrorBoundary as ErrorBoundary } from "../../components/RouteError
 
 export default function CommunityLayout() {
   const { t } = useTranslation();
+  const { reduceMotion } = useMotion();
   const router = useRouter();
   const pathname = usePathname();
   const { isOnline } = useOnlineFocusWiring();
@@ -44,12 +46,7 @@ export default function CommunityLayout() {
         <View style={styles.slimBar} testID={TEST_IDS.disclaimerBanner}>
           <View style={styles.slimLeft}>
             <Icon name="info-circle" size={16} colorToken="atmosphericInk" />
-            <Text
-              variant="captionItalic"
-              tone="atmospheric"
-              numberOfLines={1}
-              style={styles.slimText}
-            >
+            <Text variant="captionItalic" tone="atmospheric" style={styles.slimText}>
               {t("msg.disclaimerSlim")}
             </Text>
           </View>
@@ -72,7 +69,7 @@ export default function CommunityLayout() {
         ) : null}
 
         <Tabs
-          screenOptions={{ headerShown: false, animation: "none" }}
+          screenOptions={{ headerShown: false, animation: reduceMotion ? "none" : "fade" }}
           tabBar={() => (
             <TabBar
               items={communityTabs}

@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
-import { color, radius, space, type ColorToken } from "@/theme/tokens";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
+import { radius, space, type ColorToken } from "@/theme/tokens";
 import { ButtonText } from "./Button";
 import { Icon, type WinterIconName } from "./Icon";
 import { Text, type TextTone } from "./Text";
@@ -15,10 +16,11 @@ const VARIANT_ICON: Record<NoticeVariant, WinterIconName> = {
   disclaimer: "info",
 };
 
-const VARIANT_STYLE: Record<
-  NoticeVariant,
-  { bg: string; iconColor: ColorToken; textTone: TextTone }
-> = {
+// Palette identifiers are design tokens.
+/* eslint-disable i18next/no-literal-string */
+const variantStyles = (
+  color: ThemeColors,
+): Record<NoticeVariant, { bg: string; iconColor: ColorToken; textTone: TextTone }> => ({
   info: {
     bg: color.tintAtmospheric,
     iconColor: "atmosphericInk",
@@ -44,8 +46,9 @@ const VARIANT_STYLE: Record<
     iconColor: "alert",
     textTone: "muted",
   },
-};
+});
 
+/* eslint-enable i18next/no-literal-string */
 export interface NoticeBannerProps {
   variant?: NoticeVariant;
   message: string;
@@ -67,7 +70,7 @@ export function NoticeBanner({
   testID,
   style,
 }: NoticeBannerProps): ReactElement {
-  const palette = VARIANT_STYLE[variant];
+  const palette = variantStyles(useThemeColors())[variant];
 
   return (
     <View

@@ -1,3 +1,5 @@
+import { useMemo as useThemeMemo } from "react";
+import { useThemeColors, type ThemeColors } from "@/theme/appearance";
 import type { ReactElement } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
@@ -11,7 +13,7 @@ import { ProgressBar } from "@/components/ui/ProgressBar";
 import { Text } from "@/components/ui/Text";
 import { WatercolorWash } from "@/components/ui/WatercolorWash";
 import { formatBeds, formatDistance, type FormatLang } from "@/lib/format";
-import { color, getElevationStyle, radius, space } from "@/theme/tokens";
+import { getElevationStyle, radius, space } from "@/theme/tokens";
 
 export type ShelterLike = PublicShelter | Shelter;
 
@@ -61,6 +63,8 @@ export function ShelterCard({
   onCloseShelter,
   testID,
 }: ShelterCardProps): ReactElement {
+  const color = useThemeColors();
+  const styles = useThemeMemo(() => createStyles(color), [color]);
   const { t, i18n: activeI18n } = useTranslation();
   const lang: FormatLang = activeI18n.language === "hi" ? "hi" : "en";
   const displayName = lang === "hi" ? (SHELTER_NAMES_HI[shelter.id] ?? shelter.name) : shelter.name;
@@ -94,7 +98,7 @@ export function ShelterCard({
         </WatercolorWash>
         <View style={styles.titleBlock}>
           <View style={styles.titleTopRow}>
-            <Text variant="headlineMd" numberOfLines={2} style={styles.titleText}>
+            <Text variant="headlineMd" style={styles.titleText}>
               {displayName}
             </Text>
             <StatusBadge status={status} />
@@ -176,64 +180,65 @@ export function ShelterCard({
   );
 }
 
-const styles = StyleSheet.create({
-  pressable: {
-    minHeight: 48,
-  },
-  pressed: {
-    transform: [{ scale: 0.98 }],
-  },
-  card: {
-    backgroundColor: color.surfaceAlt,
-    borderRadius: radius.lg,
-    padding: space.cardPadding,
-    gap: space.md,
-  },
-  cardCompact: {
-    padding: space.cardPaddingCompact,
-    gap: space.md,
-  },
-  cardSelected: {
-    borderWidth: 2,
-    borderColor: color.atmospheric,
-  },
-  cardClosed: {
-    backgroundColor: color.tintNeutral,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: space.md,
-  },
-  titleBlock: {
-    flex: 1,
-    gap: space.xs,
-  },
-  titleTopRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    justifyContent: "space-between",
-    gap: space.sm,
-  },
-  titleText: {
-    flex: 1,
-  },
-  coordGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: space.xs,
-  },
-  coordCell: {
-    flexBasis: "48%",
-    flexGrow: 1,
-    borderRadius: radius.md,
-    overflow: "hidden",
-  },
-  coordActions: {
-    flexDirection: "row",
-    gap: space.sm,
-  },
-  coordBtn: {
-    flex: 1,
-  },
-});
+const createStyles = (color: ThemeColors) =>
+  StyleSheet.create({
+    pressable: {
+      minHeight: 48,
+    },
+    pressed: {
+      transform: [{ scale: 0.98 }],
+    },
+    card: {
+      backgroundColor: color.surfaceAlt,
+      borderRadius: radius.lg,
+      padding: space.cardPadding,
+      gap: space.md,
+    },
+    cardCompact: {
+      padding: space.cardPaddingCompact,
+      gap: space.md,
+    },
+    cardSelected: {
+      borderWidth: 2,
+      borderColor: color.atmospheric,
+    },
+    cardClosed: {
+      backgroundColor: color.tintNeutral,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space.md,
+    },
+    titleBlock: {
+      flex: 1,
+      gap: space.xs,
+    },
+    titleTopRow: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      justifyContent: "space-between",
+      gap: space.sm,
+    },
+    titleText: {
+      flex: 1,
+    },
+    coordGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: space.xs,
+    },
+    coordCell: {
+      flexBasis: "48%",
+      flexGrow: 1,
+      borderRadius: radius.md,
+      overflow: "hidden",
+    },
+    coordActions: {
+      flexDirection: "row",
+      gap: space.sm,
+    },
+    coordBtn: {
+      flex: 1,
+    },
+  });

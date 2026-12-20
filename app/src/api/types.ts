@@ -52,7 +52,8 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Update the caller's own profile */
+        patch: operations["updateProfile"];
         trace?: never;
     };
     "/state": {
@@ -456,6 +457,7 @@ export interface components {
             /** Format: date-time */
             capturedAt: string;
             accuracyMeters?: number;
+            requesterContact?: components["schemas"]["UserProfile"];
             /** @description Epoch seconds. Clients must stop displaying this data at expiry. */
             expiresAt: number;
         };
@@ -469,6 +471,8 @@ export interface components {
              * @description Timestamp of the user's explicit consent to share their exact pickup location.
              */
             consentAt: string;
+            /** @description Explicit consent to reveal the requester contact to the assigned responder. */
+            shareContact?: boolean;
         };
         CreateRequestInput: components["schemas"]["CreateSelfRequestInput"] | components["schemas"]["CreateCommunityReportInput"];
         CreateSelfRequestInput: {
@@ -523,6 +527,11 @@ export interface components {
             workspaceId: string;
             /** @enum {string} */
             role: "COMMUNITY" | "COORDINATOR" | "RESPONDER";
+            profile?: components["schemas"]["UserProfile"];
+        };
+        UserProfile: {
+            fullName: string;
+            phone: string;
         };
         CommunityError: {
             code: string;
@@ -788,6 +797,33 @@ export interface operations {
                     "application/json": components["schemas"]["Membership"];
                 };
             };
+            401: components["responses"]["CommunityErrorResponse"];
+            403: components["responses"]["CommunityErrorResponse"];
+        };
+    };
+    updateProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UserProfile"];
+            };
+        };
+        responses: {
+            /** @description Updated membership */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Membership"];
+                };
+            };
+            400: components["responses"]["CommunityErrorResponse"];
             401: components["responses"]["CommunityErrorResponse"];
             403: components["responses"]["CommunityErrorResponse"];
         };

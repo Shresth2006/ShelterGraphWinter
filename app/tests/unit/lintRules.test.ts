@@ -31,7 +31,9 @@ describe("Design and isolation lint rules (A6, H1)", () => {
     expect(messages.some((m) => m.includes("Shadows and elevations"))).toBe(true);
     expect(messages.some((m) => m.includes("fontWeight/fontFamily"))).toBe(true);
     expect(messages.some((m) => m.includes("android_ripple"))).toBe(true);
-    expect(messages.some((m) => m.includes("Animations are banned"))).toBe(true);
+    expect(messages.some((m) => m.includes("Use shared, reduced-motion-aware controls"))).toBe(
+      true,
+    );
     expect(messages.some((m) => m.includes("console.log is forbidden"))).toBe(true);
   }, 20000);
 
