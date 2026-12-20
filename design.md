@@ -8,17 +8,17 @@ description: >
   and slightly luminous, separated by tonal shifts and faint warm shadows, never hard borders.
   This file restyles WinterLink only: all screens, copy, buttons and flows stay exactly as they are.
 colors:
-  primary: "#C76F4A"              # terracotta: FAB, active tint, selected pins, glints (non-text use)
-  primary-strong: "#A8532F"       # terracotta for TEXT and filled buttons with labels (passes AA contrast)
+  primary: "#B64E29"              # terracotta: FAB, active tint, selected pins, glints (non-text use)
+  primary-strong: "#963B1E"       # terracotta for TEXT and filled buttons with labels (passes AA contrast)
   on-primary: "#FFFFFF"
-  surface: "#F5EFE4"              # paper: page background
-  surface-alt: "#FBF6EC"          # warm cream: cards, raised surfaces, sheets
-  surface-alt-2: "#EFE7D8"        # paper-2: inset, pressed, disabled
-  on-surface: "#2A2622"           # ink: headlines, primary content
-  on-surface-variant: "#6B5F55"   # ink-soft: body, secondary text
-  on-surface-muted: "#74685D"     # ink-mute (darkened for AA): captions, metadata
+  surface: "#FFF8F4"              # paper: page background
+  surface-alt: "#FFFFFF"          # warm cream: cards, raised surfaces, sheets
+  surface-alt-2: "#FCE5D4"        # paper-2: inset, pressed, disabled
+  on-surface: "#211C19"           # ink: headlines, primary content
+  on-surface-variant: "#70645D"   # ink-soft: body, secondary text
+  on-surface-muted: "#70645D"     # ink-mute (darkened for AA): captions, metadata
   ink-faint: "#9A8E82"            # decorative only (dots, dashed rules). Never for text
-  border: "#6B5F5526"             # 15% ink: hairlines, dashed separators
+  border: "#EDE2DA"             # 15% ink: hairlines, dashed separators
   accent-soft: "#E6B8A2"          # terracotta-soft: glints, quote marks
   atmospheric: "#B4A7CC"          # lavender: calm markers, focus ring, "now" halo (never an action)
   atmospheric-soft: "#D9CFE6"
@@ -27,76 +27,76 @@ colors:
   semantic-warm: "#A77363"        # clay swatch
   alert: "#B5523B"                # errors / critical (deep clay-red; text + icon only)
   # Readable ink variants for TEXT that sits on tinted pills (swatches above are for dots, icons, washes)
-  positive-ink: "#566B49"
+  positive-ink: "#237A50"
   heavy-ink: "#4F5E6D"
   warm-ink: "#8A5546"
   atmospheric-ink: "#66598A"
   # Low-alpha tints (hex8) for pill and banner backgrounds
-  tint-primary: "#C76F4A1A"       # 10%
-  tint-neutral: "#6B5F5514"       # 8%
+  tint-primary: "#B64E291A"       # 10%
+  tint-neutral: "#70645D14"       # 8%
   tint-atmospheric: "#B4A7CC33"   # 20%
   tint-positive: "#9BAE8A33"      # 20%
   tint-heavy: "#6E7E8E26"         # 15%
   tint-warm: "#A7736326"          # 15%
   tint-alert: "#B5523B1F"         # 12%
   input-fill: "#B4A7CC1A"         # 10% lavender
-  nav-fill: "#F5EFE4B8"           # 72% paper (floating tab bar)
-  scrim: "#2A262266"              # 40% ink (behind sheets)
+  nav-fill: "#FFF8F4B8"           # 72% paper (floating tab bar)
+  scrim: "#211C1966"              # 40% ink (behind sheets)
   # Illustration palette (inside watercolor imagery ONLY, never UI fills)
-  illus-terracotta: "#C76F4A"
+  illus-terracotta: "#B64E29"
   illus-sage: "#9BAE8A"
   illus-lavender: "#B4A7CC"
   illus-storm: "#6E7E8E"
   illus-clay: "#A77363"
-  illus-paper: "#F5EFE4"
+  illus-paper: "#FFF8F4"
   # Street-map palette (applied to the map style, see "Map" section)
-  map-land: "#F5EFE4"
+  map-land: "#FFF8F4"
   map-water: "#C9D3DC"
   map-park: "#DCE5D0"
   map-building: "#EBE2D2"
-  map-road: "#FBF6EC"
+  map-road: "#FFFFFF"
   map-road-casing: "#E3D8C6"
-  map-label: "#6B5F55"
-  map-label-halo: "#F5EFE4"
+  map-label: "#70645D"
+  map-label-halo: "#FFF8F4"
 typography:
   display-xl:                     # NEW: hero numeral (beds open, group size)
-    fontFamily: Fraunces
+    fontFamily: Inter
     fontSize: 64px
     fontWeight: 400
     lineHeight: 1
-    letterSpacing: "-0.02em"      # italic in English, regular in Hindi
+    letterSpacing: "0em"      # italic in English, regular in Hindi
   display-lg:
-    fontFamily: Fraunces
+    fontFamily: Inter
     fontSize: 34px
     fontWeight: 400
     lineHeight: 1
-    letterSpacing: "-0.01em"
+    letterSpacing: "0em"
   display-md:
-    fontFamily: Fraunces
+    fontFamily: Inter
     fontSize: 26px
     fontWeight: 500
     lineHeight: 1.15
-    letterSpacing: "-0.005em"
+    letterSpacing: "0em"
   headline-md:
-    fontFamily: Fraunces
+    fontFamily: Inter
     fontSize: 20px
     fontWeight: 400
     lineHeight: 1.25
     letterSpacing: "0em"
   body-lg:
-    fontFamily: Fraunces
+    fontFamily: Inter
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.55
     letterSpacing: "0em"
   body-md:
-    fontFamily: Fraunces
+    fontFamily: Inter
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.5
     letterSpacing: "0em"
   body-numeric:                   # hero-adjacent figures in Fraunces
-    fontFamily: Fraunces
+    fontFamily: Inter
     fontSize: 15px
     fontWeight: 400
     lineHeight: 1.3
@@ -106,9 +106,9 @@ typography:
     fontSize: 12px
     fontWeight: 500
     lineHeight: 1.2
-    letterSpacing: "0.02em"
+    letterSpacing: "0em"
   caption-italic:
-    fontFamily: Fraunces
+    fontFamily: Inter
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.4
@@ -118,31 +118,31 @@ typography:
     fontSize: 10px
     fontWeight: 600
     lineHeight: 1.2
-    letterSpacing: "0.28em"
+    letterSpacing: "0em"
   label-meta:
     fontFamily: Inter
     fontSize: 11px
     fontWeight: 500
     lineHeight: 1.2
-    letterSpacing: "0.22em"
+    letterSpacing: "0em"
   label-md:
     fontFamily: Inter
     fontSize: 12px
     fontWeight: 600
     lineHeight: 1.2
-    letterSpacing: "0.02em"
+    letterSpacing: "0em"
   label-chip:
     fontFamily: Inter
     fontSize: 11px               # was 10px; 11px minimum for anything interactive
     fontWeight: 500
     lineHeight: 1.2
-    letterSpacing: "0.06em"
+    letterSpacing: "0em"
   button:                         # NEW: all button labels
     fontFamily: Inter
     fontSize: 14px
     fontWeight: 600
     lineHeight: 1.2
-    letterSpacing: "0.02em"
+    letterSpacing: "0em"
   fonts-hi:                       # Devanagari companions (Fraunces and Inter have no Devanagari glyphs)
     serif: "Noto Serif Devanagari"   # takes the Fraunces role
     sans: "Noto Sans Devanagari"     # takes the Inter role
@@ -151,7 +151,7 @@ typography:
     italic: false
 rounded:
   sm: 12px
-  md: 18px
+  md: 16px
   lg: 20px
   xl: 28px
   full: 9999px
@@ -161,24 +161,24 @@ spacing:
   md: 16px
   lg: 24px
   xl: 32px
-  gutter: 28px
+  gutter: 16px
   screen-inset: 20px              # cards sit a half-step inside the gutter
-  card-padding: 24px
+  card-padding: 16px
   card-padding-compact: 16px      # coordinator density
-  section-gap: 40px
+  section-gap: 24px
   touch-min: 48px                 # minimum tap target (hitSlop allowed)
 shadows:                          # CSS-like strings; generator emits RN boxShadow object arrays
-  card: "0 1px 0 0 rgba(255,255,255,0.6) inset, 0 8px 24px -12px rgba(90,70,50,0.08), 0 2px 6px -2px rgba(90,70,50,0.04)"
+  card: "0 8px 24px -12px rgba(60,40,30,0.10), 0 2px 6px -2px rgba(60,40,30,0.05)"
   card-soft: "0 10px 30px -14px rgba(90,70,50,0.10)"
-  cta: "0 8px 20px -6px rgba(199,111,74,0.55)"
+  cta: "0 4px 12px -4px rgba(60,40,30,0.18)"
   nav: "0 1px 0 0 rgba(255,255,255,0.6) inset, 0 18px 40px -18px rgba(60,40,30,0.25)"
   icon-button: "0 4px 14px -6px rgba(90,70,50,0.15)"
   ring: "0 0 0 1px rgba(180,167,204,0.35), 0 0 0 6px rgba(180,167,204,0.12), 0 20px 40px -18px rgba(120,100,150,0.35)"
   pin: "0 6px 14px -6px rgba(60,40,30,0.40)"
   sheet: "0 -12px 40px -18px rgba(60,40,30,0.25)"
 gradients:
-  card-soft: ["#FBF6EC", "#F7F0E2"]          # top to bottom
-  atmosphere-terracotta: { at: "top-left", color: "#C76F4A", alpha: 0.05 }
+  card-soft: ["#FFFFFF", "#F7F0E2"]          # top to bottom
+  atmosphere-terracotta: { at: "top-left", color: "#B64E29", alpha: 0.05 }
   atmosphere-lavender: { at: "bottom-right", color: "#B4A7CC", alpha: 0.06 }
 motion:
   fast: 150ms
@@ -221,7 +221,7 @@ components:
     height: 48px
     paddingX: 24px
     iconSize: 18px
-    pressedBackground: "#C76F4A2E"
+    pressedBackground: "#B64E292E"
   button-text:
     backgroundColor: transparent
     textColor: "{colors.primary-strong}"
@@ -330,7 +330,7 @@ components:
     paddingY: 10px
     blur: 18
     shadow: "{shadows.nav}"
-    fallbackBackground: "#F5EFE4F2"   # 95% paper where blur is unavailable
+    fallbackBackground: "#FFF8F4F2"   # 95% paper where blur is unavailable
   tab-item-active:
     backgroundColor: "{colors.tint-primary}"
     textColor: "{colors.primary-strong}"
@@ -389,7 +389,7 @@ This is **design.md v3**. It replaces v1 (Editorial Grid Mono) and the v2 color/
 | Area | Before | Now |
 |---|---|---|
 | Fonts | Instrument Sans + JetBrains Mono | **Fraunces** (serif) + **Inter** (labels, data). Hindi: Noto Serif/Sans Devanagari |
-| Accent | red `#E30613` (+ navy/ice theme proposal) | terracotta `#C76F4A` (`#A8532F` for text and labeled buttons) |
+| Accent | red `#E30613` (+ navy/ice theme proposal) | terracotta `#B64E29` (`#963B1E` for text and labeled buttons) |
 | Surfaces | white cards, black or soft borders | cream cards on paper, tonal shift + warm soft shadow, no hard borders |
 | Shape | square (v1) / rounded proposal (v2) | 20 px cards, 28 px nav and sheets, **fully pill-rounded** interactive items |
 | Icons | Solar | Phosphor **duotone** |
@@ -429,7 +429,7 @@ The original design values fail AA contrast for small text. We keep the brand co
 | Button label (white on filled) | `on-primary` on `primary-strong` | | ≈ 5.3 : 1 |
 | Terracotta text/links | `primary-strong` | `surface-alt` | ≈ 4.9 : 1 |
 | White on raw `primary` | | | ≈ 3.6 : 1, so only for icon-only FAB (graphics need 3 : 1) |
-| Caption text | `on-surface-muted` `#74685D` | `surface` | ≈ 4.7 : 1 |
+| Caption text | `on-surface-muted` `#70645D` | `surface` | ≈ 4.7 : 1 |
 | Old muted ink `#9A8E82` | now `ink-faint` | | ≈ 2.8 : 1, **decorative only** |
 | Pill text | `positive-ink`, `heavy-ink`, `warm-ink`, `atmospheric-ink` | their tints over cream | ≈ 4.4 – 5.4 : 1 |
 

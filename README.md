@@ -1,66 +1,140 @@
-# ShelterGraphWinter
+<div align="center">
 
-**Cold-wave shelter placement, rescue dispatch, and dynamic replanning mobile app** (Team CrunchHack — AWS × WeMakeDevs Winter Hacks).
+<img src="docs/assets/winterlink-hero.svg" alt="WinterLink — Every bed matters. Every minute counts." width="100%" />
 
-## Overview
-ShelterGraph helps municipal coordinators and NGOs match outreach requests to night shelters and rescue teams during cold waves:
-1. **Community** users browse nearby shelter availability, confirm location with explicit consent, submit assistance requests or coarse community reports, and track truthful lifecycle status.
-2. **Coordinators** triage the verification queue, inspect coarse/consented locations, run the optimization engine (`sheltergraph_optimizer`, OR-Tools CP-SAT or Greedy baseline) with solver-backed explanations, approve capacity atomically, resolve `409` stale plans, handle sudden shelter closures, and replay scenarios in the isolated **Resilience Lab**.
-3. **Responders** view assigned pickups (protected with `FLAG_SECURE`), transition `RESERVED → PICKED_UP → ADMITTED` with confirmations, and share foreground location only on explicit opt-in.
+# WinterLink
 
-## Quickstart
-```bash
-git clone https://github.com/Shresth2006/ShelterGraphWinter.git && cd ShelterGraphWinter
-powershell -ExecutionPolicy Bypass -File scripts/setup.ps1   # macOS/Linux: ./scripts/setup.sh
-powershell -ExecutionPolicy Bypass -File scripts/dev.ps1     # macOS/Linux: ./scripts/dev.sh
+**Intelligent shelter allocation, rescue dispatch and dynamic replanning for extreme cold waves.**
+
+Built by **Team CrunchHack** for **AWS × WeMakeDevs Winter Hacks**
+
+![AWS](https://img.shields.io/badge/AWS-Serverless-FF9900?style=for-the-badge&logo=amazonwebservices) ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white) ![React Native](https://img.shields.io/badge/React_Native-Mobile-61DAFB?style=for-the-badge&logo=react&logoColor=black) ![Expo](https://img.shields.io/badge/Expo-Android-000020?style=for-the-badge&logo=expo) ![OR Tools](https://img.shields.io/badge/OR--Tools-CP--SAT-4285F4?style=for-the-badge)
+
+[Download APK](https://github.com/Shresth2006/ShelterGraphWinter/releases) · [Architecture](docs/architecture.md) · [Benchmarks](#-optimization--benchmarks) · [Demo walkthrough](docs/demo-script.md) · [Setup](#-getting-started)
+
+</div>
+
+---
+
+## 🌨️ The challenge
+
+During severe cold waves, an available shelter is only useful if someone can reach it. Municipalities and NGOs must coordinate limited beds, competing assistance requests, rescue teams and unexpected closures, often with fragmented information.
+
+**The nearest shelter is not necessarily the best shelter.** Independent decisions can consume scarce capacity and leave other requests unserved.
+
+WinterLink treats emergency coordination as a network-wide resource allocation problem rather than a simple map search.
+
+## 💡 One platform. Three connected roles.
+
+WinterLink connects communities, coordinators and field responders through a human-supervised workflow backed by mathematical optimization and transactional cloud infrastructure.
+
+| 👤 Community | 🏢 Coordinator | 🚑 Responder |
+|---|---|---|
+| Discover shelters and capacity | Verify assistance requests | View assigned pickups |
+| Request assistance | Compare optimized and greedy plans | Access authorized pickup details |
+| Submit coarse community reports | Inspect solver-backed explanations | Confirm pickup and admission |
+| Consent to precise location sharing | Approve capacity reservations | Opt in to foreground location sharing |
+| Track truthful request status | Replan closures and simulate scenarios | Use protected pickup screens |
+
+```mermaid
+flowchart LR
+ A[Request] --> B[Verify] --> C[Optimize] --> D[Approve] --> E[Pickup] --> F[Admission]
+ G[Shelter closure] --> C
+ D -->|Stale plan| C
 ```
 
-## Mobile App Setup (`app/`)
-1. Install pinned dependencies:
-   ```bash
-   cd app
-   npm ci
-   ```
-2. Regenerate design tokens from `design.md` or Solar SVG icons if modified:
-   ```bash
-   node app/scripts/gen-tokens.ts
-   node app/scripts/gen-icons.ts
-   ```
-3. Configure `app/.env` (see `.env.example`):
-   - `EXPO_PUBLIC_USE_MOCKS=true` (run offline with deterministic fixtures & Dev Panel scenario switcher)
-   - `EXPO_PUBLIC_API_BASE_URL=http://10.0.2.2:8000` (local mock API / deployed API Gateway URL)
-   - `EXPO_PUBLIC_MAP_PROVIDER=google`
-   - `EXPO_PUBLIC_MAP_STYLE_URL=` (optional Amazon Location v2 Monochrome style URL for web MapLibre; defaults to OpenStreetMap grayscale in local dev)
-   - `GOOGLE_MAPS_ANDROID_API_KEY=` (Android Google Maps SDK key for dev/release builds; Expo Go on Android works without a key)
-   - `EXPO_PUBLIC_DEFAULT_REGION=28.6448,77.2167,0.08,0.08`
-4. Run checks & tests:
-   ```bash
-   cd app
-   npm run lint
-   npm run format:check
-   npm run typecheck
-   npm run copy-check
-   npm run i18n-check
-   npm run test
-   ```
-5. Run in Browser (Web) or on Android device (`docs/setup-android.md`):
-   ```bash
-   cd app
-   npx expo start --web        # Web uses MapLibre GL (WinterMap.web.tsx)
-   npx expo run:android --device   # Native uses react-native-maps (WinterMap.native.tsx)
-   ```
-   Open `/dev/panel` (or deep-link `sheltergraph://dev/scenario?name=stale-plan`) to switch roles or inject `409`, `429`, `503`, `timeout`, `offline`, and `gps-denied` states.
+## ⚡ What makes WinterLink different?
 
-## Install (Android)
-1. Open the GitHub Releases page on your Android phone (Android 8+) and download `WinterLink-v1.0.0-demo.apk` (or `WinterLink-v1.0.0-live.apk`).
-2. Tap the downloaded APK. If Android prompts, allow **"Install unknown apps"** for your browser or file manager.
-3. Open **WinterLink**. The demo build (`preview-demo`) needs no login and runs on deterministic synthetic data; switching `EN ↔ हिं` persists on-device.
-4. Live build (`preview-live`): sign in via hosted Cognito with the demo accounts supplied privately.
-5. Verify download integrity if needed with `certutil -hashfile WinterLink-v1.0.0-live.apk SHA256`.
+| Capability | Engineering implementation |
+|---|---|
+| Intelligent allocation | OR-Tools CP-SAT evaluates shelter placement and rescue dispatch constraints across requests; a greedy baseline enables comparison. |
+| Dynamic replanning | Shelter closures and stale plans trigger revised decisions using updated operational state. |
+| Distributed consistency | Atomic capacity reservations, concurrency-aware approvals, idempotent retries and HTTP 409 stale-plan protection. |
+| Resilience Lab | Isolated synthetic simulations and deterministic failure scenarios: 409, 429, 503, timeout, offline and GPS denied. |
+| Secure coordination | Cognito authentication, role-based authorization, workspace isolation and restricted pickup information. |
+| Privacy by design | Explicit location consent, coarse report coordinates and Android `FLAG_SECURE` for sensitive pickup screens. |
+| Accessible experience | English/Hindi interfaces, interactive maps, deterministic demo fixtures and accessibility checks. |
+| Reliable delivery | Automated tests, controlled assignment transitions, failure recovery and CloudWatch diagnostics. |
 
-Note: Prototype with synthetic data. In a real emergency call local emergency services.
+Responder assignments follow `RESERVED → PICKED_UP → ADMITTED`. Optimization outputs remain proposals until a coordinator approves them.
 
-## Team Ownership
+## ☁️ Cloud architecture
+
+```mermaid
+flowchart TD
+ U[WinterLink mobile app] --> A[API Gateway]
+ C[Amazon Cognito] --> U
+ C --> A
+ A --> L[AWS Lambda API handlers]
+ L --> D[(DynamoDB)]
+ L --> P[Planning workflow]
+ P --> O[Containerized optimizer Lambda]
+ E[Amazon ECR] --> O
+ O --> S[OR-Tools CP-SAT]
+ L --> W[CloudWatch]
+ O --> W
+ G[GitHub Actions] --> I[IAM / OIDC]
+ I --> F[SAM / CloudFormation]
+ F --> L
+ F --> O
+```
+
+| AWS technology | Responsibility |
+|---|---|
+| Lambda · API Gateway | Serverless APIs and planning workflows |
+| DynamoDB | Transactional operational state |
+| Cognito | Authentication and identity |
+| ECR · S3 | Optimizer images and deployment artifacts |
+| CloudWatch | Monitoring and diagnostics |
+| IAM · OIDC | Scoped deployment authorization |
+| SAM · CloudFormation | Reproducible infrastructure and reviewed change sets |
+
+**Region:** Sydney (`ap-southeast-2`). Docker packages the optimizer's native dependencies for Lambda. GitHub Actions validates code and infrastructure; qualifying backend pushes to `main` can automatically deploy. Manual dispatch is inspection-only unless a reviewed change-set ID is supplied. Direct pushes are not blocked by required checks.
+
+## 📊 Optimization & benchmarks
+
+Measured on synthetic scenarios, CP-SAT serves more people than the greedy nearest-shelter baseline. The evaluation examines allocation effectiveness and computational response time, including city-scale placement and dispatch.
+
+| People served | Response time |
+|---|---|
+| ![People served](docs/benchmarks/people-served-by-scenario.png) | ![Response time](docs/benchmarks/response-time.png) |
+| **City-scale placement** | **City-scale dispatch** |
+| ![City placement](docs/benchmarks/city-people-placed.png) | ![City dispatch](docs/benchmarks/city-dispatch-served.png) |
+
+[Optimizer methodology](optimizer/docs/adr-optimizer.md) · [Verification and benchmarks](backend/docs/verification.md)
+
+## 📱 Try WinterLink
+
+[![Android APK](https://img.shields.io/badge/Android-Download_APK-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://github.com/Shresth2006/ShelterGraphWinter/releases)
+
+| Demo build (`preview-demo`) | Live build (`preview-live`) |
+|---|---|
+| Offline synthetic fixtures | Deployed AWS backend |
+| No login required | Hosted Cognito sign-in |
+| Scenario switching | Authorized role-based workflows |
+
+Install the available APK on Android 8+ and allow installation from your browser if prompted. Live demonstration credentials are supplied privately. Verify native map rendering, GPS, Hindi typography and accessibility on the target device.
+
+## 🚀 Getting started
+
+```bash
+git clone https://github.com/Shresth2006/ShelterGraphWinter.git
+cd ShelterGraphWinter/app
+npm ci
+```
+
+Copy `.env.example` to `.env`; enable `EXPO_PUBLIC_USE_MOCKS=true` for offline development, or configure the deployed API and authentication settings for live operation.
+
+```bash
+npx expo start --web
+# Native Android
+npx expo run:android --device
+```
+
+Web uses MapLibre GL; native uses React Native Maps. Open `/dev/panel` to explore deterministic failure scenarios. Run `npm run lint`, `npm run typecheck`, `npm run test`, `npm run format:check`, `npm run copy-check` and `npm run i18n-check` before release.
+
+## 👥 Team CrunchHack
+
 | Subsystem | Path | Owner | Stack |
 |---|---|---|---|
 | Optimization engine & benchmarks | `optimizer/` | Sachin | Python 3.12, Pydantic v2, OR-Tools CP-SAT, pytest |
@@ -69,50 +143,30 @@ Note: Prototype with synthetic data. In a real emergency call local emergency se
 | Mobile community, coordinator & responder app | `app/` | Vishal | React Native, Expo, TypeScript, TanStack Query, Zustand, Vitest |
 | Shared API & fixture contracts | `contracts/` | All three | OpenAPI 3.0, JSON Schema, synthetic fixtures |
 
-## Contribution and CI/CD
-Direct pushes to `main` currently work; pull requests are optional. CI runs on
-pushes and pull requests, but required checks run after a direct push and do
-not prevent it. Automatic AWS deployment is enabled for qualifying backend pushes to
-`main`; confirm in the Actions run that the execute step ran. Manual
-workflow dispatch is inspection-only unless the owner supplies a reviewed
-change-set ID. See [CI/CD and deployment](docs/cicd.md) for deployment safeguards,
-current verification status, and remaining limitations.
+## 📚 Engineering documentation
 
-## Repository Docs
-- [CI/CD and deployment](docs/cicd.md)
-- [Architecture](docs/architecture.md)
-- [Sydney deployment and live acceptance](docs/deployment-sydney.md)
-- [Backend architecture decision](backend/docs/adr-backend.md)
-- [Backend verification and benchmark](backend/docs/verification.md)
-- [Optimizer design (ADR)](optimizer/docs/adr-optimizer.md) & [Optimization plan](ShelterGraph_Sachin_Optimization.md)
-- [Security and deployment review](backend/docs/security-review.md)
-- [Cloud and mobile engineering contributions](backend/docs/contribution-summary.md)
-- [88-Hour Timeline](docs/timeline.md)
-- [Design System](design.md) & [Task Plan](tasks.md)
-- [Android Device Setup](docs/setup-android.md) & [Device Matrix](docs/device-matrix.md)
-- [ADRs](docs/adr/ADR-001-map-library.md) (`ADR-001` through `ADR-005`)
-- [Contract Gaps & Fallbacks](docs/contract-gaps.md)
-- [Accessibility & Contrast Audit](docs/a11y-audit.md)
-- [Manual Regression Sheet](docs/manual-regression.md)
-- [Demo Script](docs/demo-script.md) & [Interview Notes](docs/interview-notes.md)
-- [AI-Tool Disclosure](docs/ai-disclosure.md)
-
-## Optimization & Benchmarks
-Measured on synthetic data: the CP-SAT optimizer serves more people than the greedy nearest-shelter
-baseline. Design and method: [optimizer ADR](optimizer/docs/adr-optimizer.md).
-
-| People served by scenario | Response time |
+| Architecture & cloud | Product & verification |
 |---|---|
-| ![People served by scenario](docs/benchmarks/people-served-by-scenario.png) | ![Response time](docs/benchmarks/response-time.png) |
+| [Architecture](docs/architecture.md) | [Design system](design.md) |
+| [CI/CD](docs/cicd.md) | [Android setup](docs/setup-android.md) |
+| [Live acceptance](docs/deployment-sydney.md) | [Device matrix](docs/device-matrix.md) |
+| [Security review](backend/docs/security-review.md) | [Accessibility audit](docs/a11y-audit.md) |
+| [Contribution summary](backend/docs/contribution-summary.md) | [Manual regression](docs/manual-regression.md) |
+| [Backend ADR](backend/docs/adr-backend.md) | [Demo script](docs/demo-script.md) |
+| [Optimization plan](ShelterGraph_Sachin_Optimization.md) | [AI disclosure](docs/ai-disclosure.md) |
 
-| City placement | City dispatch |
-|---|---|
-| ![City people placed](docs/benchmarks/city-people-placed.png) | ![City dispatch served](docs/benchmarks/city-dispatch-served.png) |
+## 🛡️ Responsible development
 
-## Known Limitations & Safety Notice
-- **Prototype only:** Designed for hackathon demonstration with synthetic or authorized public shelter data; not an operational emergency dispatch service.
-- **Human-in-the-loop:** Optimizer outputs are proposals only; human coordinators must approve reservations before dispatch.
-- **Coarse location & fallback routing:** Community report coordinates are snapped to coarse cells; straight-line distance fallback estimates are explicitly labeled `ESTIMATE`.
-- **Contract fallbacks:** Deferred endpoints (`GET /requests/mine`, persistent simulation run retrieval, `REPORT PROBLEM`, responder availability toggle) follow documented fallbacks in `docs/contract-gaps.md`. The backend supports isolated synthetic solver comparisons.
-- **Telemetry / attribution:** Map basemap tiles show MapLibre/Amazon Location or OpenStreetMap attribution on Web, and Google attribution on Android.
-- **Web vs Android:** Web renders maps with MapLibre GL (`WinterMap.web.tsx`) and Android/iOS renders with `react-native-maps` (`WinterMap.native.tsx`). Because web map ≠ phone map, verify map visuals, Hindi typography, GPS, secure storage (`FLAG_SECURE`), and TalkBack on both web and Android.
+WinterLink is a hackathon prototype, not an operational emergency service. Synthetic benchmarks do not establish real-world outcomes. Straight-line routing fallbacks are labeled `ESTIMATE`; deferred endpoints and platform differences are documented in [Contract Gaps](docs/contract-gaps.md). Human approval, consent and provider map attribution remain essential. In a real emergency, contact local emergency services.
+
+---
+
+<div align="center">
+
+**Technology cannot stop a cold wave. Better coordination can make a difference.**
+
+*Because an available shelter only matters when someone can reach it.*
+
+**Team CrunchHack · AWS × WeMakeDevs Winter Hacks**
+
+</div>

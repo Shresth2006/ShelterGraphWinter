@@ -123,3 +123,26 @@ def test_unauthenticated_response_is_not_cacheable(monkeypatch):
     assert response["statusCode"] == 401
     assert response["headers"]["Cache-Control"] == "no-store"
     assert "preciseCoordinates" not in response["body"]
+
+
+def test_contact_requires_explicit_consent_and_matching_workspace(records, monkeypatch):
+    rows, client = records
+    monkeypatch.setenv("USERS_TABLE", "users")
+    rows[0]["source"] = "SELF"
+    rows[1]["shareContact"] = True
+    profile = {"fullName": "Jane Doe", "phone": "+12345678901"}
+    client.get_item.return_value = {
+        "Item": serialize_item({"active": True, "workspaceId": "demo-test", "profile": profile})
+    }
+    responder = Actor("responder", "demo-test", "RESPONDER", "team")
+    assert json.loads(get_pickup(responder, "request")["body"])["requesterContact"] == profile
+    assert "requesterContact" not in json.loads(
+        get_pickup(Actor("coordinator", "demo-test", "COORDINATOR"), "request")["body"]
+    )
+    rows[1]["shareContact"] = False
+    assert "requesterContact" not in json.loads(get_pickup(responder, "request")["body"])
+    rows[1]["shareContact"] = True
+    client.get_item.return_value = {
+        "Item": serialize_item({"active": True, "workspaceId": "other", "profile": profile})
+    }
+    assert "requesterContact" not in json.loads(get_pickup(responder, "request")["body"])

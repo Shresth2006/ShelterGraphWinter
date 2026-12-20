@@ -64,4 +64,30 @@ def get_pickup(actor: Actor, request_id: str) -> dict[str, Any]:
     )
     if view is None:
         raise ApiProblem(404, "PICKUP_UNAVAILABLE", "Pickup information is unavailable.")
+    if (
+        actor.role == "RESPONDER"
+        and pickup.get("shareContact") is True
+        and request.get("source") == "SELF"
+    ):
+        subject = request.get("createdBy")
+        if isinstance(subject, str):
+            member = deserialize_item(
+                dynamodb()
+                .get_item(
+                    TableName=setting("USERS_TABLE"),
+                    Key={"id": {"S": subject}},
+                    ConsistentRead=True,
+                )
+                .get("Item")
+                or {}
+            )
+            profile = member.get("profile")
+            if (
+                member.get("active") is True
+                and member.get("workspaceId") == actor.workspace_id
+                and isinstance(profile, dict)
+            ):
+                name, phone = profile.get("fullName"), profile.get("phone")
+                if isinstance(name, str) and isinstance(phone, str):
+                    view["requesterContact"] = {"fullName": name, "phone": phone}
     return json_response(200, json_numbers({**view, "expiresAt": int(pickup["expiresAt"])}))

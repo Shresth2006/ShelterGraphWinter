@@ -27,6 +27,7 @@ class PickupInput(StrictInput):
     accuracyMeters: Annotated[float, Field(strict=True, ge=0, allow_inf_nan=False)] | None = None
     capturedAt: AwareDatetime
     consentAt: AwareDatetime
+    shareContact: bool | None = None
 
     @field_validator("capturedAt", "consentAt", mode="before")
     @classmethod

@@ -202,6 +202,9 @@ Resources:
             - Effect: Allow
               Action: dynamodb:GetItem
               Resource: !GetAtt UsersTable.Arn
+            - Effect: Allow
+              Action: dynamodb:UpdateItem
+              Resource: !GetAtt UsersTable.Arn
       Events:
         GetMembership:
           Type: HttpApi
@@ -209,6 +212,13 @@ Resources:
             ApiId: !Ref ShelterGraphHttpApi
             Path: /me
             Method: GET
+            PayloadFormatVersion: "2.0"
+        UpdateProfile:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref ShelterGraphHttpApi
+            Path: /me
+            Method: PATCH
             PayloadFormatVersion: "2.0"
 
   GetMembershipLogGroup:

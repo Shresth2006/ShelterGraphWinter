@@ -67,6 +67,31 @@ paths:
         "403":
           $ref: "#/components/responses/CommunityErrorResponse"
 
+    patch:
+      operationId: updateProfile
+      summary: Update the caller's own profile
+      security:
+        - AccessToken: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserProfile"
+      responses:
+        "200":
+          description: Updated membership
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Membership"
+        "400":
+          $ref: "#/components/responses/CommunityErrorResponse"
+        "401":
+          $ref: "#/components/responses/CommunityErrorResponse"
+        "403":
+          $ref: "#/components/responses/CommunityErrorResponse"
+
   /state:
     get:
       operationId: getState
@@ -947,6 +972,8 @@ components:
         accuracyMeters:
           type: number
           minimum: 0
+        requesterContact:
+          $ref: "#/components/schemas/UserProfile"
         expiresAt:
           type: integer
           description: Epoch seconds. Clients must stop displaying this data at expiry.
@@ -968,6 +995,9 @@ components:
           type: string
           format: date-time
           description: Timestamp of the user's explicit consent to share their exact pickup location.
+        shareContact:
+          type: boolean
+          description: Explicit consent to reveal the requester contact to the assigned responder.
 
     CreateRequestInput:
       oneOf:
@@ -1109,6 +1139,22 @@ components:
         role:
           type: string
           enum: [COMMUNITY, COORDINATOR, RESPONDER]
+
+        profile:
+          $ref: "#/components/schemas/UserProfile"
+
+    UserProfile:
+      type: object
+      additionalProperties: false
+      required: [fullName, phone]
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+          maxLength: 100
+        phone:
+          type: string
+          pattern: '^\+[1-9][0-9]{7,14}$'
 
     CommunityError:
       type: object
