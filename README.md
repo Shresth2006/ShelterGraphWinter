@@ -8,6 +8,18 @@ ShelterGraph helps municipal coordinators and NGOs match outreach requests to ni
 2. **Coordinators** triage the verification queue, inspect coarse/consented locations, run the optimization engine (`sheltergraph_optimizer`, OR-Tools CP-SAT or Greedy baseline) with solver-backed explanations, approve capacity atomically, resolve `409` stale plans, handle sudden shelter closures, and replay scenarios in the isolated **Resilience Lab**.
 3. **Responders** view assigned pickups (protected with `FLAG_SECURE`), transition `RESERVED → PICKED_UP → ADMITTED` with confirmations, and share foreground location only on explicit opt-in.
 
+### Benchmark highlights
+Measured on synthetic data: the CP-SAT optimizer serves more people than the greedy nearest-shelter
+baseline. Full method, numbers and caveats are in [Optimization & Benchmarks](#optimization--benchmarks).
+
+| People served by scenario | Response time |
+|---|---|
+| ![People served by scenario](docs/benchmarks/people-served-by-scenario.png) | ![Response time](docs/benchmarks/response-time.png) |
+
+| City placement | City dispatch |
+|---|---|
+| ![City people placed](docs/benchmarks/city-people-placed.png) | ![City dispatch served](docs/benchmarks/city-dispatch-served.png) |
+
 ## Quickstart
 ```bash
 git clone https://github.com/Shresth2006/ShelterGraphWinter.git && cd ShelterGraphWinter
