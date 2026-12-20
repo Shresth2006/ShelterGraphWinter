@@ -550,3 +550,81 @@ def test_stale_cleanup_paginates_and_only_deletes_owned_unexecuted_sets():
 
     assert deleted == ["stale-id"]
     assert client.deleted == [("winterlink-old-1", "sheltergraph-dev")]
+
+
+def public_workspace_parameter_changes():
+    def param(name):
+        return {
+            "Target": {"Attribute": "Properties", "Name": name, "RequiresRecreation": "Never"},
+            "Evaluation": "Static",
+            "ChangeSource": "ParameterReference",
+            "CausingEntity": "PublicWorkspaceId",
+        }
+
+    changes = [
+        resource_change(
+            "Modify",
+            "AWS::IAM::Role",
+            "PublicSheltersFunctionRole",
+            details=[param("Policies")],
+        ),
+        resource_change(
+            "Modify",
+            "AWS::Lambda::Function",
+            "PublicSheltersFunction",
+            details=[
+                param("Environment"),
+                {
+                    "Target": {"Attribute": "Properties", "Name": "Role"},
+                    "Evaluation": "Dynamic",
+                    "ChangeSource": "ResourceAttribute",
+                    "CausingEntity": "PublicSheltersFunctionRole.Arn",
+                },
+            ],
+        ),
+        resource_change(
+            "Modify",
+            "AWS::ApiGatewayV2::Api",
+            "ShelterGraphHttpApi",
+            details=[
+                {
+                    "Target": {"Attribute": "Properties", "Name": "Body"},
+                    "Evaluation": "Dynamic",
+                    "ChangeSource": "ResourceAttribute",
+                    "CausingEntity": "PublicSheltersFunction.Arn",
+                }
+            ],
+        ),
+    ]
+    template = {
+        "Resources": {
+            "ShelterGraphHttpApi": {"Properties": {"Body": {"paths": {"/shelters": {}}}}},
+            "PublicSheltersFunction": {
+                "Properties": {"Role": {"Fn::GetAtt": ["PublicSheltersFunctionRole", "Arn"]}}
+            },
+        }
+    }
+    return changes, template
+
+
+def test_guard_allows_public_workspace_parameter_rollout():
+    changes, template = public_workspace_parameter_changes()
+    client = FakeCloudFormation(changes)
+    client.current_template = template
+    client.proposed_template = template
+
+    report = inspect(client, client.change_set_id, "sheltergraph-dev")
+
+    assert report["destructive"] == []
+
+
+def test_guard_blocks_policy_change_from_unlisted_parameter():
+    changes, template = public_workspace_parameter_changes()
+    changes[0]["ResourceChange"]["Details"][0]["CausingEntity"] = "SomeOtherParameter"
+    client = FakeCloudFormation(changes)
+    client.current_template = template
+    client.proposed_template = template
+
+    report = inspect(client, client.change_set_id, "sheltergraph-dev")
+
+    assert report["destructive"]

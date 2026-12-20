@@ -34,6 +34,36 @@ SAFE_DYNAMIC_UPDATE_PROPERTIES = {
     "AWS::ApiGatewayV2::Api": "Body",
 }
 
+# Stack parameters whose value changes are reviewed and safe to roll out in place.
+SAFE_PARAMETER_NAMES = {"PublicWorkspaceId"}
+
+
+def _is_safe_parameter_detail(detail: dict[str, Any], property_name: str) -> bool:
+    target = detail.get("Target", {})
+    return (
+        target.get("Attribute") == "Properties"
+        and target.get("Name") == property_name
+        and target.get("RequiresRecreation", "Never") == "Never"
+        and detail.get("ChangeSource") == "ParameterReference"
+        and detail.get("CausingEntity") in SAFE_PARAMETER_NAMES
+    )
+
+
+def _is_verified_parameter_role_update(resource: dict[str, Any]) -> bool:
+    """IAM role whose only change is Policies driven by a safe stack parameter."""
+    if (
+        resource.get("ResourceType") != "AWS::IAM::Role"
+        or resource.get("Action") != "Modify"
+        or resource.get("Replacement") != "False"
+    ):
+        return False
+    details = resource.get("Details", [])
+    return bool(details) and all(
+        _is_safe_parameter_detail(detail, "Policies")
+        for detail in details
+        if detail.get("Target", {}).get("Attribute") != "Metadata"
+    )
+
 
 def _template_property_is_unchanged(
     current_template: dict[str, Any],
@@ -78,7 +108,7 @@ def _is_verified_lambda_code_update(
             and target.get("Name") == "Code"
             and detail.get("Evaluation") == "Static"
             and detail.get("ChangeSource") == "DirectModification"
-        ):
+        ) or _is_safe_parameter_detail(detail, "Environment"):
             has_code_update = True
         elif (
             target.get("Attribute") == "Properties"
@@ -351,6 +381,11 @@ def inspect(client: Any, change_set_id: str, stack: str | None = None) -> dict[s
             templates[0],
             templates[1],
         )
+        verified_parameter_role = _is_verified_parameter_role_update(resource)
+        if verified_parameter_role:
+            report["verified_noop_dependency_updates"].append(
+                {"logical_id": logical_id, "property": "Policies"}
+            )
         verified_property = SAFE_DYNAMIC_UPDATE_PROPERTIES.get(resource_type)
         if verified_noop_dependency and verified_property is not None:
             report["verified_noop_dependency_updates"].append(
@@ -364,6 +399,7 @@ def inspect(client: Any, change_set_id: str, stack: str | None = None) -> dict[s
                 action in {"Add", "Modify"}
                 and resource_type in PROTECTED_TYPES
                 and not verified_noop_dependency
+                and not verified_parameter_role
             )
         ):
             report["destructive"].append(item)
