@@ -10,7 +10,7 @@ Built by **Team CrunchHack** for **AWS × WeMakeDevs Winter Hacks**
 
 ![AWS](https://img.shields.io/badge/AWS-Serverless-FF9900?style=for-the-badge&logo=amazonwebservices) ![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white) ![React Native](https://img.shields.io/badge/React_Native-Mobile-61DAFB?style=for-the-badge&logo=react&logoColor=black) ![Expo](https://img.shields.io/badge/Expo-Android-000020?style=for-the-badge&logo=expo) ![OR Tools](https://img.shields.io/badge/OR--Tools-CP--SAT-4285F4?style=for-the-badge)
 
-[Download APK](https://github.com/Shresth2006/ShelterGraphWinter/releases) · [Architecture](docs/architecture.md) · [Benchmarks](#-optimization--benchmarks) · [Demo walkthrough](docs/demo-script.md) · [Setup](#-getting-started)
+[Architecture](docs/architecture.md) · [Benchmarks](#-optimization--benchmarks) · [Demo walkthrough](docs/demo-script.md) · [Setup](#-getting-started)
 
 </div>
 
