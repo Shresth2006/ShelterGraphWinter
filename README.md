@@ -8,18 +8,6 @@ ShelterGraph helps municipal coordinators and NGOs match outreach requests to ni
 2. **Coordinators** triage the verification queue, inspect coarse/consented locations, run the optimization engine (`sheltergraph_optimizer`, OR-Tools CP-SAT or Greedy baseline) with solver-backed explanations, approve capacity atomically, resolve `409` stale plans, handle sudden shelter closures, and replay scenarios in the isolated **Resilience Lab**.
 3. **Responders** view assigned pickups (protected with `FLAG_SECURE`), transition `RESERVED → PICKED_UP → ADMITTED` with confirmations, and share foreground location only on explicit opt-in.
 
-### Benchmark highlights
-Measured on synthetic data: the CP-SAT optimizer serves more people than the greedy nearest-shelter
-baseline. Full method, numbers and caveats are in [Optimization & Benchmarks](#optimization--benchmarks).
-
-| People served by scenario | Response time |
-|---|---|
-| ![People served by scenario](docs/benchmarks/people-served-by-scenario.png) | ![Response time](docs/benchmarks/response-time.png) |
-
-| City placement | City dispatch |
-|---|---|
-| ![City people placed](docs/benchmarks/city-people-placed.png) | ![City dispatch served](docs/benchmarks/city-dispatch-served.png) |
-
 ## Quickstart
 ```bash
 git clone https://github.com/Shresth2006/ShelterGraphWinter.git && cd ShelterGraphWinter
@@ -110,37 +98,16 @@ current verification status, and remaining limitations.
 - [AI-Tool Disclosure](docs/ai-disclosure.md)
 
 ## Optimization & Benchmarks
-The decision engine (`optimizer/`) compares a deterministic **greedy** nearest-shelter baseline with
-**OR-Tools CP-SAT** placement, dispatch and a **joint** bed-and-vehicle model. Groups are
-indivisible, eligibility is a hard rule, and every plan passes an independent validator (zero
-violations in every run below).  All data is synthetic
-and every figure is measured by the scripts, not hand-set. Raw JSON/CSV is written to
-`optimizer/benchmarks/results/` (git-ignored), so re-run to reproduce.
+Measured on synthetic data: the CP-SAT optimizer serves more people than the greedy nearest-shelter
+baseline. Design and method: [optimizer ADR](optimizer/docs/adr-optimizer.md).
 
-**100 seeded scenarios** (`python optimizer/benchmarks/run.py --seed 42 --n-scenarios 100 --time-limit-ms 2000`):
-mean priority-weighted unmatched people in the bed stage was 14.81 for CP-SAT versus 19.48 for greedy
-(indivisible-group scenarios: 7.29 vs 20.64). Joint planning beat greedy end to end in 94 of 100
-scenarios and tied in 6. Greedy was far faster (p95 8 ms versus about 2.8 s for CP-SAT end to end).
+| People served by scenario | Response time |
+|---|---|
+| ![People served by scenario](docs/benchmarks/people-served-by-scenario.png) | ![Response time](docs/benchmarks/response-time.png) |
 
-![People served by scenario](docs/benchmarks/people-served-by-scenario.png)
-![Response time](docs/benchmarks/response-time.png)
-
-**City scale** (about 500 shelters, 22 teams; `python optimizer/benchmarks/city_scale.py --seed 7`,
-charts via `python optimizer/benchmarks/plots.py`, needs `matplotlib`):
-
-- *Placement, 5,381 people in 1,968 groups, split into 10 districts:* CP-SAT placed 88.9% versus
-  83.5% for greedy, all ten district solves proven optimal. Cost: about 60 s of total solve time
-  versus 0.6 s. A single unsplit global solve timed out and returned the labelled greedy fallback.
-- *Dispatch, 116 people in 43 groups:* greedy dispatched 49.1%, sequential CP-SAT 62.1% and the joint
-  model 61.2% (proven optimal in about 0.8 s) using 287 team-minutes versus 706 for sequential.
-
-![City people placed](docs/benchmarks/city-people-placed.png)
-![City dispatch served](docs/benchmarks/city-dispatch-served.png)
-![City response time](docs/benchmarks/city-response-time.png)
-
-Trade-offs: serving more people can raise total travel, and statuses are reported honestly
-(`optimal` only when proven, otherwise `feasible` or `timeout_fallback`). Optimizer output is a
-proposal; coordinators approve every plan.
+| City placement | City dispatch |
+|---|---|
+| ![City people placed](docs/benchmarks/city-people-placed.png) | ![City dispatch served](docs/benchmarks/city-dispatch-served.png) |
 
 ## Known Limitations & Safety Notice
 - **Prototype only:** Designed for hackathon demonstration with synthetic or authorized public shelter data; not an operational emergency dispatch service.
