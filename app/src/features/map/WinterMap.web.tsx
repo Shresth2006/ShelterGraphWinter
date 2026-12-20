@@ -32,7 +32,9 @@ import type { LatLng, WinterMapProps } from "./WinterMap.types";
 
 export type { WinterMapProps };
 
-const LOAD_TIMEOUT_MS = 10_000;
+// Generous: the first web load fetches the MapLibre bundle, style, sprites and
+// fonts; on slow mobile data 10 s was not enough and the map was abandoned.
+const LOAD_TIMEOUT_MS = 30_000;
 
 interface MapLibreRuntime {
   Marker: new (options?: MarkerOptions) => MLMarker;
@@ -151,6 +153,7 @@ export function WinterMap({
             if (cancelled) return;
             if (timeoutHandle) clearTimeout(timeoutHandle);
             setupMapSourcesAndLayers(map);
+            setHasError(false);
             setReady(true);
             onStatusRef.current?.("ready");
           },

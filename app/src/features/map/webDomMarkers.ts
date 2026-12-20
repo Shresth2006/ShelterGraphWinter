@@ -1,5 +1,6 @@
 import type { GeoJSONSource, Map as MLMap, Marker as MLMarker } from "maplibre-gl";
 import type { WinterIconName } from "@/components/ui/Icon";
+import { logWarn } from "@/lib/logger";
 import { color, radius, space } from "@/theme/tokens";
 import { PHOSPHOR_MAP_SVGS, type MapSvgKey } from "../../../assets/icons/phosphorMapSvgs";
 import { cellsToGeoJson, linesToGeoJson } from "./geo";
@@ -220,7 +221,21 @@ export function bindWebMapLifecycle(
   },
 ): void {
   map.on("load", handlers.onReady);
-  map.on("error", handlers.onError);
+  let loaded = false;
+  map.on("load", () => {
+    loaded = true;
+  });
+  map.on("error", (e) => {
+    // A single tile, glyph or sprite failing (slow network, rate limit, a new
+    // region being fetched) must not tear down a working map. Only a failure
+    // before the first successful load that isn't tied to one source is fatal.
+    const sourceScoped = Boolean((e as { sourceId?: string; tile?: unknown }).sourceId);
+    if (loaded || sourceScoped) {
+      logWarn("map", (e as { error?: unknown }).error ?? "non-fatal map error");
+      return;
+    }
+    handlers.onError();
+  });
   map.on("click", (e) => handlers.onClick({ lat: e.lngLat.lat, lng: e.lngLat.lng }));
   map.on("zoomend", handlers.onViewportMove);
   map.on("moveend", handlers.onViewportMove);

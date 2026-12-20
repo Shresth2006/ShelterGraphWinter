@@ -30,6 +30,9 @@ import type { LatLng, MapMarkerItem, WinterMapProps } from "./WinterMap.types";
 import { iconForKind, MAP_STYLE } from "./mapConfig";
 import { loadWinterStyle } from "./mapStyle";
 
+// Slow mobile data can take well over 10 s for the first style/tile fetch.
+const MAP_LOAD_TIMEOUT_MS = 30_000;
+
 export type { WinterMapProps };
 
 const MARKER_SHADOW: Record<"selected" | "unselected", ShadowToken> = {
@@ -184,7 +187,7 @@ export function WinterMap({
         onStatusRef.current?.("error");
         onFallbackToListRef.current?.();
       }
-    }, 10_000);
+    }, MAP_LOAD_TIMEOUT_MS);
     return () => {
       active = false;
       clearTimeout(timer);
