@@ -46,6 +46,7 @@ export interface AppState {
   onboarding: { complete: boolean; step: string; skipped: string[] };
   prefs: DisplayPrefs;
   profile: LocalProfile;
+  contactsByUser: Record<string, { fullName: string; phone: string }>;
   savedShelterIds: string[];
   requestHistoryIds: string[];
   consentHistory: ConsentRecord[];
@@ -61,6 +62,7 @@ export interface AppState {
   updatePrefs: (patch: Partial<DisplayPrefs>) => void;
   updateNotifPrefs: (patch: Partial<NotifPrefs>) => void;
   updateProfile: (patch: Partial<LocalProfile>) => void;
+  setUserContact: (userId: string, contact: { fullName: string; phone: string }) => void;
   toggleSavedShelter: (shelterId: string) => void;
   addRequestHistoryId: (requestId: string) => void;
   addConsentRecord: (requestId: string) => void;
@@ -90,6 +92,7 @@ const DEFAULT_STATE = {
   onboarding: { complete: false, step: "language", skipped: [] as string[] },
   prefs: INITIAL_PREFS,
   profile: { needs: [] as string[] } as LocalProfile,
+  contactsByUser: {} as Record<string, { fullName: string; phone: string }>,
   savedShelterIds: [] as string[],
   requestHistoryIds: [] as string[],
   consentHistory: [] as ConsentRecord[],
@@ -129,6 +132,8 @@ export const useAppStore = create<AppState>()(
       updateNotifPrefs: (patch) =>
         set((s) => ({ prefs: { ...s.prefs, notif: { ...s.prefs.notif, ...patch } } })),
       updateProfile: (patch) => set((s) => ({ profile: { ...s.profile, ...patch } })),
+      setUserContact: (userId, contact) =>
+        set((s) => ({ contactsByUser: { ...s.contactsByUser, [userId]: contact } })),
       toggleSavedShelter: (shelterId) =>
         set((s) => ({
           savedShelterIds: s.savedShelterIds.includes(shelterId)
@@ -189,6 +194,7 @@ export const useAppStore = create<AppState>()(
         onboarding: state.onboarding,
         prefs: state.prefs,
         profile: state.profile,
+        contactsByUser: state.contactsByUser,
         savedShelterIds: state.savedShelterIds,
         requestHistoryIds: state.requestHistoryIds,
         consentHistory: state.consentHistory,

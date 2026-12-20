@@ -15,7 +15,7 @@ export const en = {
   "label.phoneNumber": "Phone number",
 
   "title.completeProfile": "Complete your profile",
-  "legal.profilePrivacy": "Your name and phone are stored securely with your account.",
+  "legal.profilePrivacy": "Your name and phone stay on this device only and are not uploaded.",
   "label.fullName": "Full name",
   "btn.profileContinue": "Continue",
   "msg.invalidProfile": "Enter your name and a 10-digit Indian phone number.",

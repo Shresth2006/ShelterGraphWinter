@@ -1,9 +1,10 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import i18n from "@/i18n";
 import { apiClient } from "../api/client";
 import type { Membership, UserProfile } from "../api/client";
 import { useAuth } from "./AuthProvider";
+import { useAppStore } from "@/state/appStore";
 
 const MembershipContext = createContext<{
   membership?: Membership;
@@ -45,15 +46,21 @@ export function MembershipProvider({
       current = false;
     };
   }, [accessToken, enabled]);
+  // Name and phone are kept on this device only, per signed-in user; never sent to the backend.
+  const userId = result.membership?.id;
+  const localContact = useAppStore((state) => (userId ? state.contactsByUser[userId] : undefined));
+  const setUserContact = useAppStore((state) => state.setUserContact);
+  const membership = useMemo<Membership | undefined>(() => {
+    if (!result.membership) return undefined;
+    if (result.membership.profile || !localContact) return result.membership;
+    return { ...result.membership, profile: localContact };
+  }, [result.membership, localContact]);
   async function saveProfile(profile: UserProfile) {
-    const token = await accessToken();
-    if (!enabled || !token) throw new Error(i18n.t("msg.sessionExpired"));
-    const membership = await apiClient.updateProfile(profile, token);
-    if (!membership.profile) throw new Error(i18n.t("msg.unexpectedError"));
-    setResult({ membership, unavailable: false });
+    if (!userId) throw new Error(i18n.t("msg.sessionExpired"));
+    setUserContact(userId, { fullName: profile.fullName, phone: profile.phone });
   }
   return (
-    <MembershipContext.Provider value={{ ...result, saveProfile }}>
+    <MembershipContext.Provider value={{ ...result, membership, saveProfile }}>
       {children}
     </MembershipContext.Provider>
   );
