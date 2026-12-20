@@ -65,3 +65,15 @@ returned as `timeout_fallback`. A `feasible` plan is never described as proven o
   better than greedy in 94, tied in 6. All plans: 0 constraint violations. Greedy ties wherever
   capacity is plentiful (balanced, closure, shortage, unreachable kinds), so these results do not
   show a benefit there. Runtimes are from one machine and one run.
+
+### City-scale benchmark
+Synthetic city of about 500 shelters and 22 teams (`python optimizer/benchmarks/city_scale.py --seed 7`;
+charts in `docs/benchmarks/` via `python optimizer/benchmarks/plots.py`, needs `matplotlib`; raw JSON
+goes to the git-ignored `optimizer/benchmarks/results/`). All plans: 0 constraint violations.
+
+- **Placement** (5,381 people, 1,968 groups, split into 10 districts): CP-SAT placed 88.9% versus
+  83.5% for greedy, all ten district solves proven optimal. Total solve time was about 60 s versus
+  0.6 s. A single unsplit global solve timed out and returned the labelled greedy fallback.
+- **Dispatch** (116 people, 43 groups): greedy dispatched 49.1%, sequential CP-SAT 62.1%, joint
+  61.2% (proven optimal in about 0.8 s) using 287 team-minutes versus 706 for sequential.
+- One seed, one machine, one run; serving more people can raise total travel.
